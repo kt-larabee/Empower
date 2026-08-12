@@ -1,0 +1,2941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<title>MarginIQ — Daily Margin Intelligence (Confidential Concept Prototype)</title>
+<!--
+  MarginIQ is fully self-contained: no external fonts, scripts, or CDNs.
+  All styling uses system font stacks and all charts are hand-rolled inline SVG,
+  so the app works offline when opened directly as a local file (file:// ).
+-->
+<style>
+:root{
+  --bg:#0a0c12;
+  --bg-elev:#0d1017;
+  --surface:#12151e;
+  --surface-2:#171b26;
+  --surface-3:#1d222f;
+  --border:#242a38;
+  --border-soft:#1a1f2b;
+  --text:#eef0f5;
+  --text-dim:#9aa2b4;
+  --text-faint:#5f6779;
+  --accent:#8b7cf6;
+  --accent-soft:rgba(139,124,246,.14);
+  --accent-2:#22d3b8;
+  --accent-2-soft:rgba(34,211,184,.14);
+  --red:#f4574f;
+  --red-soft:rgba(244,87,79,.13);
+  --amber:#f5a524;
+  --amber-soft:rgba(245,165,36,.13);
+  --green:#2bd576;
+  --green-soft:rgba(43,213,118,.13);
+  --radius:12px;
+  --radius-sm:8px;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.5);
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif,'Apple Color Emoji','Segoe UI Emoji';
+  --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#262c3a;border-radius:8px;border:2px solid var(--bg);}
+::-webkit-scrollbar-thumb:hover{background:#323949;}
+a{color:inherit;text-decoration:none;}
+button{font-family:var(--font);cursor:pointer;}
+
+/* ---------- Demo / synthetic-data disclosure banner ---------- */
+#demo-banner{
+  position:fixed;top:0;left:0;right:0;z-index:50;height:34px;background:#241a06;border-bottom:1px solid #4a3510;
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;font-size:11.5px;font-weight:600;color:#f0c876;
+  text-align:center;
+}
+#demo-banner svg{flex-shrink:0;width:13px;height:13px;}
+#demo-banner b{font-weight:800;letter-spacing:.03em;}
+#demo-banner span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ---------- Layout ---------- */
+#shell{display:flex;min-height:100vh;padding-top:34px;}
+#sidebar{
+  width:236px;flex-shrink:0;background:var(--bg-elev);border-right:1px solid var(--border-soft);
+  display:flex;flex-direction:column;position:fixed;top:34px;bottom:0;left:0;z-index:40;
+}
+.brand{padding:22px 20px 18px;border-bottom:1px solid var(--border-soft);}
+.brand-mark{display:flex;align-items:center;gap:9px;}
+.brand-logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#0a0c12;flex-shrink:0;}
+.brand-name{font-weight:700;font-size:15.5px;letter-spacing:-.01em;}
+.brand-sub{font-size:11px;color:var(--text-faint);margin-top:6px;line-height:1.4;letter-spacing:.01em;}
+
+nav{flex:1;padding:14px 12px;overflow-y:auto;}
+.nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);padding:14px 10px 6px;font-weight:600;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--text-dim);
+  font-size:13.3px;font-weight:500;margin-bottom:2px;transition:background .12s,color .12s;cursor:pointer;
+}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.85;}
+.nav-item:hover{background:var(--surface-2);color:var(--text);}
+.nav-item.active{background:var(--accent-soft);color:#c9c1ff;}
+.nav-item.active svg{opacity:1;}
+
+.sidebar-foot{padding:14px 20px 18px;border-top:1px solid var(--border-soft);}
+.user-chip{display:flex;align-items:center;gap:9px;}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:var(--surface-3);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;color:var(--text-dim);}
+.user-name{font-size:12.5px;font-weight:600;}
+.user-role{font-size:10.5px;color:var(--text-faint);}
+
+#main{flex:1;margin-left:236px;min-width:0;display:flex;flex-direction:column;}
+#topbar{
+  position:sticky;top:0;z-index:30;background:rgba(10,12,18,.86);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border-soft);padding:12px 32px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.data-caption{
+  display:flex;align-items:center;gap:7px;font-size:11.3px;color:#e0ac52;background:rgba(240,200,118,.08);
+  border:1px solid rgba(240,200,118,.22);padding:8px 14px;border-radius:9px;margin:0 0 16px;
+}
+.data-caption svg{flex-shrink:0;width:13px;height:13px;}
+.filter-group{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:3px;}
+.filter-pill{
+  padding:6px 12px;border-radius:6px;font-size:12.5px;font-weight:500;color:var(--text-dim);background:transparent;border:none;
+  transition:background .12s,color .12s;
+}
+.filter-pill.active{background:var(--surface-3);color:var(--text);}
+.filter-pill:hover:not(.active){color:var(--text);}
+select.filter-select{
+  background:var(--surface);border:1px solid var(--border);color:var(--text-dim);font-size:12.5px;font-weight:500;
+  padding:7.5px 10px;border-radius:9px;font-family:var(--font);outline:none;
+}
+select.filter-select:hover{color:var(--text);border-color:#323949;}
+.topbar-spacer{flex:1;}
+.as-of{font-size:11.5px;color:var(--text-faint);display:flex;align-items:center;gap:6px;}
+.synthetic-dot{width:6px;height:6px;border-radius:50%;background:var(--text-faint);}
+
+#content{padding:28px 32px 60px;max-width:1500px;width:100%;margin:0 auto;}
+
+/* ---------- Typography ---------- */
+.page-title{font-size:21px;font-weight:700;letter-spacing:-.015em;}
+.page-sub{font-size:13px;color:var(--text-dim);margin-top:3px;}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;margin:34px 0 14px;}
+.section-title{font-size:15.5px;font-weight:700;letter-spacing:-.01em;}
+.section-title .tag{font-size:10.5px;font-weight:600;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em;margin-left:9px;}
+.section-desc{font-size:12.5px;color:var(--text-faint);margin-top:2px;}
+.section-link{font-size:12px;color:var(--accent-2);font-weight:600;}
+.section-link:hover{text-decoration:underline;}
+
+/* ---------- Cards ---------- */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);}
+.card-pad{padding:20px 22px;}
+
+/* KPI grid */
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 17px;position:relative;overflow:hidden;}
+.kpi-label{font-size:11px;color:var(--text-faint);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:5px;}
+.kpi-value{font-family:var(--mono);font-size:23px;font-weight:600;margin-top:9px;letter-spacing:-.01em;}
+.kpi-sub{margin-top:9px;display:flex;flex-direction:column;gap:3px;}
+.kpi-line{font-size:11.3px;display:flex;align-items:center;gap:5px;color:var(--text-dim);}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;font-family:var(--mono);}
+.chip.up{color:var(--green);background:var(--green-soft);}
+.chip.down{color:var(--red);background:var(--red-soft);}
+.chip.flat{color:var(--text-dim);background:var(--surface-3);}
+.kpi-spark{position:absolute;right:0;bottom:0;opacity:.55;}
+
+/* Status pills */
+.status-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.3px;font-weight:700;padding:3px 9px 3px 7px;border-radius:20px;white-space:nowrap;}
+.status-pill.critical{color:#ffb3ae;background:var(--red-soft);}
+.status-pill.watch{color:#ffd08a;background:var(--amber-soft);}
+.status-pill.healthy{color:#8ff0b8;background:var(--green-soft);}
+.dot{width:6px;height:6px;border-radius:50%;}
+.dot.critical{background:var(--red);}
+.dot.watch{background:var(--amber);}
+.dot.healthy{background:var(--green);}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;font-size:12.5px;font-weight:600;border:1px solid var(--border);background:var(--surface-2);color:var(--text);transition:all .12s;}
+.btn:hover{background:var(--surface-3);border-color:#323949;}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn.primary:hover{background:#7c6cf0;}
+.btn-ghost{background:transparent;border:none;color:var(--text-dim);padding:6px 8px;border-radius:6px;font-size:12.5px;font-weight:600;}
+.btn-ghost:hover{background:var(--surface-2);color:var(--text);}
+
+/* Tables */
+table.dtable{width:100%;border-collapse:collapse;font-size:12.8px;}
+table.dtable thead th{
+  text-align:left;font-size:10.6px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-faint);
+  font-weight:600;padding:9px 12px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);cursor:pointer;user-select:none;white-space:nowrap;
+}
+table.dtable thead th:hover{color:var(--text-dim);}
+table.dtable thead th.sorted{color:var(--accent-2);}
+table.dtable tbody td{padding:10px 12px;border-bottom:1px solid var(--border-soft);white-space:nowrap;}
+table.dtable tbody tr{transition:background .1s;cursor:default;}
+table.dtable tbody tr.clickable{cursor:pointer;}
+table.dtable tbody tr.clickable:hover{background:var(--surface-2);}
+table.dtable tbody tr:last-child td{border-bottom:none;}
+.num{font-family:var(--mono);text-align:right;}
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);}
+.tbl-wrap table.dtable thead th:first-child{border-top-left-radius:var(--radius);}
+
+/* AI Brief */
+.brief-card{background:linear-gradient(160deg,var(--surface) 0%,var(--surface-2) 100%);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;position:relative;}
+.brief-head{display:flex;align-items:center;gap:9px;margin-bottom:14px;}
+.brief-badge{display:flex;align-items:center;gap:6px;background:var(--accent-soft);color:#c9c1ff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:.02em;}
+.brief-badge svg{width:12px;height:12px;}
+.brief-time{font-size:11.5px;color:var(--text-faint);}
+.brief-body p{font-size:13.6px;line-height:1.75;color:#dfe2ea;margin-bottom:12px;}
+.brief-body p:last-child{margin-bottom:0;}
+.brief-body b{color:#fff;font-weight:700;}
+.brief-body .money{font-family:var(--mono);color:var(--accent-2);font-weight:600;}
+.brief-body .loc-tag{color:#c9c1ff;font-weight:700;}
+
+/* Actions */
+.action-list{display:flex;flex-direction:column;gap:10px;}
+.action-card{display:flex;gap:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;align-items:flex-start;transition:border-color .12s;}
+.action-card:hover{border-color:#323949;}
+.action-rank{width:26px;height:26px;border-radius:7px;background:var(--surface-3);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;color:var(--text-dim);flex-shrink:0;}
+.action-body{flex:1;min-width:0;}
+.action-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.action-title{font-size:13.6px;font-weight:700;}
+.action-title .loc{color:var(--accent-2);}
+.action-impact{font-family:var(--mono);font-weight:700;font-size:13.6px;color:var(--green);white-space:nowrap;}
+.action-impact.cost{color:var(--red);}
+.action-desc{font-size:12.6px;color:var(--text-dim);margin-top:5px;line-height:1.55;}
+.action-rec{font-size:12.3px;color:#dfe2ea;margin-top:8px;background:var(--surface-2);border-left:2px solid var(--accent);padding:8px 11px;border-radius:0 6px 6px 0;}
+.action-tags{display:flex;gap:6px;margin-top:9px;}
+.tagpill{font-size:10.3px;font-weight:600;color:var(--text-faint);background:var(--surface-3);padding:2px 8px;border-radius:20px;}
+.action-score{font-family:var(--mono);font-size:11px;color:var(--text-faint);white-space:nowrap;}
+
+/* ---------- Governance: expandable detail, decisions, outcomes ---------- */
+.gov-toggle{font-size:11.5px;font-weight:600;color:var(--accent-2);margin-top:10px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;}
+.gov-toggle:hover{text-decoration:underline;}
+.gov-detail{margin-top:11px;padding-top:11px;border-top:1px solid var(--border-soft);display:flex;flex-direction:column;gap:9px;}
+.gov-row{display:grid;grid-template-columns:150px 1fr;gap:10px;font-size:12.2px;line-height:1.55;}
+.gov-row .l{color:var(--text-faint);font-weight:600;text-transform:uppercase;font-size:10.3px;letter-spacing:.04em;padding-top:2px;}
+.gov-row .v{color:#dfe2ea;}
+.role-pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:5px;text-transform:uppercase;letter-spacing:.03em;}
+.role-pill.intervene{background:var(--red-soft);color:#ffb3ae;}
+.role-pill.delegate{background:var(--amber-soft);color:#ffd08a;}
+.role-pill.monitor{background:var(--accent-soft);color:#c9c1ff;}
+.role-pill.ignore{background:var(--surface-3);color:var(--text-faint);}
+
+.decision-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:11px;padding-top:11px;border-top:1px solid var(--border-soft);}
+.decision-btn{font-size:11.3px;font-weight:600;padding:6px 11px;border-radius:7px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-dim);}
+.decision-btn:hover{background:var(--surface-3);color:var(--text);}
+.decision-btn.active{border-color:var(--accent);color:#fff;background:var(--accent);}
+.decision-status{font-size:11.3px;font-weight:600;padding:4px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:5px;}
+.decision-status.accepted{background:var(--green-soft);color:#8ff0b8;}
+.decision-status.delegated{background:var(--amber-soft);color:#ffd08a;}
+.decision-status.modified{background:var(--accent-soft);color:#c9c1ff;}
+.decision-status.rejected{background:var(--red-soft);color:#ffb3ae;}
+.decision-status.deferred{background:var(--surface-3);color:var(--text-dim);}
+.decision-meta{font-size:10.8px;color:var(--text-faint);}
+.inline-form{margin-top:9px;padding:11px 12px;background:var(--surface-2);border-radius:9px;border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;}
+.inline-form label{font-size:10.6px;color:var(--text-faint);font-weight:600;text-transform:uppercase;letter-spacing:.03em;}
+.inline-form input[type=number],.inline-form input[type=text],.inline-form textarea{
+  background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:8px 10px;color:var(--text);font-family:var(--font);font-size:12.5px;outline:none;width:100%;
+}
+.inline-form textarea{resize:vertical;min-height:52px;}
+.inline-form .row-actions{display:flex;gap:8px;}
+.outcome-result{font-size:12px;margin-top:6px;padding:8px 10px;border-radius:7px;background:var(--surface-3);color:var(--text-dim);}
+
+/* ---------- Learning & calibration panel ---------- */
+.calib-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px;}
+.calib-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.calib-title{font-size:13px;font-weight:700;}
+.calib-multiplier{font-family:var(--mono);font-size:12px;color:var(--text-dim);}
+.calib-hist{font-size:11px;color:var(--text-faint);margin-top:8px;}
+.calib-hist-row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--border-soft);}
+.calib-hist-row:last-child{border-bottom:none;}
+
+/* Leakage breakdown */
+.leak-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.leak-col-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.leak-col-title{font-size:12.6px;font-weight:700;}
+.leak-col-title.leak{color:#ffb3ae;}
+.leak-col-title.opp{color:#8ff0b8;}
+.leak-col-total{font-family:var(--mono);font-weight:700;font-size:15px;}
+.bar-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-soft);}
+.bar-row:last-child{border-bottom:none;}
+.bar-label{font-size:12.3px;color:var(--text-dim);width:168px;flex-shrink:0;}
+.bar-track{flex:1;height:7px;background:var(--surface-3);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;}
+.bar-fill.leak{background:linear-gradient(90deg,#f4574f,#ff8a84);}
+.bar-fill.opp{background:linear-gradient(90deg,#22d3b8,#5eead4);}
+.bar-val{font-family:var(--mono);font-size:12.3px;font-weight:600;width:64px;text-align:right;flex-shrink:0;}
+
+/* Badges / misc */
+.badge-type{font-size:10.3px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--surface-3);color:var(--text-dim);text-transform:uppercase;letter-spacing:.02em;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.stat-mini{display:flex;flex-direction:column;gap:3px;}
+.stat-mini .l{font-size:10.6px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.04em;font-weight:600;}
+.stat-mini .v{font-family:var(--mono);font-size:16.5px;font-weight:600;}
+.stat-mini .v small{font-size:11px;font-weight:500;color:var(--text-faint);font-family:var(--font);}
+
+.alert{display:flex;gap:10px;padding:11px 13px;border-radius:9px;font-size:12.3px;line-height:1.5;align-items:flex-start;}
+.alert.warn{background:var(--amber-soft);color:#ffd08a;}
+.alert.bad{background:var(--red-soft);color:#ffb3ae;}
+.alert.info{background:var(--accent-soft);color:#c9c1ff;}
+.alert svg{width:15px;height:15px;flex-shrink:0;margin-top:1px;}
+
+.back-link{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-dim);font-weight:600;margin-bottom:14px;}
+.back-link:hover{color:var(--text);}
+.back-link svg{width:14px;height:14px;}
+
+.progress-bar{height:6px;background:var(--surface-3);border-radius:4px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:4px;}
+
+.funnel{display:flex;align-items:stretch;gap:2px;}
+.funnel-step{flex:1;background:var(--surface-2);border:1px solid var(--border);padding:14px 10px;text-align:center;position:relative;}
+.funnel-step:first-child{border-radius:9px 0 0 9px;}
+.funnel-step:last-child{border-radius:0 9px 9px 0;}
+.funnel-num{font-family:var(--mono);font-size:19px;font-weight:700;}
+.funnel-lbl{font-size:10.8px;color:var(--text-faint);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;}
+.funnel-arrow{display:flex;align-items:center;color:var(--text-faint);font-size:14px;padding:0 2px;}
+
+/* Chat */
+#chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 160px);max-height:760px;}
+#chat-log{flex:1;overflow-y:auto;padding:6px 2px 18px;display:flex;flex-direction:column;gap:16px;}
+.msg{display:flex;gap:10px;max-width:78%;}
+.msg.user{align-self:flex-end;flex-direction:row-reverse;}
+.msg-avatar{width:26px;height:26px;border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+.msg.ai .msg-avatar{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0a0c12;}
+.msg.user .msg-avatar{background:var(--surface-3);color:var(--text-dim);}
+.msg-bubble{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 15px;font-size:13.2px;line-height:1.65;}
+.msg.user .msg-bubble{background:var(--accent-soft);border-color:transparent;color:#efe9ff;}
+.msg-bubble p{margin-bottom:9px;}
+.msg-bubble p:last-child{margin-bottom:0;}
+.msg-bubble .money{font-family:var(--mono);color:var(--accent-2);font-weight:600;}
+.msg-bubble ul{padding-left:18px;margin:8px 0;}
+.msg-bubble li{margin-bottom:5px;}
+.chat-suggest{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 16px;}
+.suggest-chip{font-size:12px;font-weight:500;padding:7px 12px;border-radius:20px;background:var(--surface);border:1px solid var(--border);color:var(--text-dim);}
+.suggest-chip:hover{border-color:var(--accent);color:var(--text);}
+#chat-input-row{display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--border-soft);}
+#chat-input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:var(--font);font-size:13.3px;outline:none;}
+#chat-input:focus{border-color:var(--accent);}
+.typing{display:flex;gap:4px;padding:6px 2px;}
+.typing span{width:5px;height:5px;background:var(--text-faint);border-radius:50%;animation:tb 1.2s infinite;}
+.typing span:nth-child(2){animation-delay:.15s;}
+.typing span:nth-child(3){animation-delay:.3s;}
+@keyframes tb{0%,60%,100%{opacity:.3;transform:translateY(0);}30%{opacity:1;transform:translateY(-3px);}}
+
+.sortarrow{font-size:9px;margin-left:3px;opacity:.7;}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;}
+.small-chart{width:100%;height:220px;}
+.tiny-note{font-size:11.3px;color:var(--text-faint);margin-top:6px;}
+
+.two-col-page{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;align-items:start;}
+@media (max-width:1300px){.kpi-grid{grid-template-columns:repeat(3,1fr);}.leak-grid,.grid-2,.two-col-page{grid-template-columns:1fr;}}
+
+.divider{height:1px;background:var(--border-soft);margin:18px 0;}
+.hl{color:var(--text);font-weight:600;}
+
+/* ---------- Error boundary ---------- */
+.fatal-error-banner{
+  display:none;position:fixed;top:34px;left:0;right:0;z-index:999;background:#2a1414;border-bottom:1px solid #5a2a26;
+  padding:12px 20px;
+}
+.fatal-error-inner{display:flex;align-items:flex-start;gap:12px;max-width:1100px;margin:0 auto;}
+.fatal-error-inner svg{flex-shrink:0;color:var(--red);margin-top:2px;}
+.fatal-error-body{flex:1;min-width:0;}
+.fatal-error-title{font-weight:700;font-size:13px;color:#ffd6d3;}
+.fatal-error-msg{font-size:12px;color:#f0b8b4;margin-top:3px;font-family:var(--mono);word-break:break-word;}
+.fatal-error-actions{display:flex;gap:8px;flex-shrink:0;}
+.fatal-error-actions button{font-size:12px;font-weight:600;padding:6px 12px;border-radius:7px;border:1px solid #5a2a26;background:#3a1a18;color:#ffd6d3;cursor:pointer;}
+.fatal-error-actions button:hover{background:#472120;}
+.fatal-error-actions button.secondary{background:transparent;border-color:transparent;color:#e0a8a4;}
+
+/* ---------- Dependency-free inline chart (SVG) ---------- */
+.svg-chart-holder{width:100%;height:100%;position:relative;}
+.svg-chart-legend{display:flex;gap:16px;margin-bottom:8px;flex-wrap:wrap;}
+.svg-chart-legend .item{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-dim);font-weight:500;}
+.svg-chart-legend .swatch{width:9px;height:9px;border-radius:2px;flex-shrink:0;}
+.chart-fallback{display:flex;align-items:center;gap:9px;padding:14px;color:var(--text-faint);font-size:12.5px;background:var(--surface-2);border-radius:9px;border:1px dashed var(--border);}
+
+/* ===================================================================
+   MOBILE RESPONSIVE ADDITIONS (deployment copy only)
+   Everything below is additive: new rules and a max-width:767px media
+   query. No existing desktop (>=768px) declaration above this block is
+   modified, so desktop rendering is unchanged.
+   =================================================================== */
+html{overflow-x:hidden;}
+body{overflow-x:hidden;}
+#mobile-topbar,#mobile-nav-backdrop,#mobile-nav-close{display:none;}
+
+@media (max-width:767px){
+  html,body{width:100%;max-width:100%;}
+
+  /* Disclosure banner: stays visible, wraps instead of clipping, no longer fixed
+     (it now sits in normal flow above the mobile header, so no offset math is needed). */
+  #demo-banner{position:static;height:auto;min-height:0;line-height:1.4;padding:7px 12px;flex-wrap:wrap;}
+  #demo-banner span{white-space:normal;overflow:visible;text-overflow:clip;}
+  .fatal-error-banner{position:fixed;top:0;}
+
+  /* Compact mobile header: MarginIQ name + menu button, replaces the permanent sidebar */
+  #mobile-topbar{
+    display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:60;
+    background:var(--bg-elev);border-bottom:1px solid var(--border-soft);padding:9px 14px;
+  }
+  #mobile-menu-btn{
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    width:44px;height:44px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+  }
+  #mobile-menu-btn:hover{background:var(--surface-3);}
+  .mobile-brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;letter-spacing:-.01em;}
+  .mobile-brand .brand-logo{width:24px;height:24px;font-size:11px;}
+
+  /* Slide-out drawer (reuses the existing #sidebar, just repositioned/animated for mobile) */
+  #shell{padding-top:0;display:block;}
+  #sidebar{
+    position:fixed;top:0;bottom:0;left:0;width:84%;max-width:300px;
+    transform:translateX(-100%);transition:transform .22s ease;z-index:200;
+    box-shadow:2px 0 28px rgba(0,0,0,.55);
+  }
+  #sidebar.open{transform:translateX(0);}
+  #mobile-nav-close{
+    display:flex;position:absolute;top:16px;right:14px;width:36px;height:36px;
+    align-items:center;justify-content:center;border-radius:8px;background:var(--surface-2);
+    border:1px solid var(--border);color:var(--text-dim);z-index:1;
+  }
+  #mobile-nav-backdrop{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150;
+  }
+  #mobile-nav-backdrop.open{display:block;}
+  #main{margin-left:0;}
+
+  /* Topbar: filters stack full-width; not sticky on mobile (the mobile header already is) */
+  #topbar{position:static;padding:12px 14px;gap:8px;}
+  .filter-group{width:100%;flex-wrap:wrap;}
+  .filter-group .filter-pill{flex:1 1 auto;min-height:38px;text-align:center;}
+  select.filter-select{width:100%;min-height:44px;}
+  .topbar-spacer{display:none;flex-basis:0;}
+  .as-of{width:100%;}
+
+  #content{padding:16px 14px 44px;max-width:100%;}
+
+  /* Cards/grids stack to a single column */
+  .kpi-grid{grid-template-columns:1fr;}
+  .grid-2,.grid-3,.leak-grid,.two-col-page{grid-template-columns:1fr;}
+
+  /* Action cards + governance */
+  .action-card{flex-direction:column;padding:14px 15px;}
+  .action-top{flex-direction:column;align-items:flex-start;gap:6px;}
+  .action-tags{flex-wrap:wrap;}
+  .gov-row{grid-template-columns:1fr;gap:3px;}
+  .decision-row{gap:8px;}
+  .decision-btn{flex:1 1 calc(50% - 8px);min-height:44px;text-align:center;}
+  .inline-form .row-actions{flex-direction:column;}
+  .inline-form .row-actions .decision-btn{flex:1 1 auto;}
+  .inline-form input[type=number],.inline-form input[type=text]{min-height:44px;}
+
+  /* Buttons / tap targets */
+  .btn{width:100%;justify-content:center;min-height:44px;}
+  .suggest-chip{min-height:38px;}
+  .nav-item{min-height:44px;}
+
+  /* Tables: keep the existing contained horizontal-scroll wrapper, just tighten padding */
+  table.dtable{font-size:12px;}
+  table.dtable tbody td,table.dtable thead th{padding:9px 10px;}
+  .bar-label{width:104px;font-size:11.6px;}
+
+  /* Ask MarginIQ */
+  #chat-wrap{height:calc(100vh - 220px);}
+  .msg{max-width:92%;}
+  #chat-input-row{flex-direction:column;}
+  #chat-input{min-height:44px;}
+  #chat-input-row .btn{width:100%;}
+
+  .funnel{flex-direction:column;}
+  .funnel-step:first-child{border-radius:9px 9px 0 0;}
+  .funnel-step:last-child{border-radius:0 0 9px 9px;}
+  .funnel-arrow{justify-content:center;padding:2px 0;transform:rotate(90deg);}
+}
+
+@media (max-width:380px){
+  .kpi-value{font-size:20px;}
+  .page-title{font-size:18.5px;}
+  .brief-card,.card-pad{padding:16px;}
+}
+</style>
+</head>
+<body>
+<div id="demo-banner">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+  <span><b>CONFIDENTIAL — Empower PE Concept Prototype</b> &nbsp;·&nbsp; <b>DEMONSTRATION</b> — Synthetic data and modeled assumptions. Not Empower operating data.</span>
+</div>
+<div id="fatal-error-banner" class="fatal-error-banner">
+  <div class="fatal-error-inner">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <div class="fatal-error-body">
+      <div class="fatal-error-title">MarginIQ hit an unexpected error</div>
+      <div class="fatal-error-msg" id="fatal-error-msg">Unknown error</div>
+    </div>
+    <div class="fatal-error-actions">
+      <button onclick="location.reload()">Reload</button>
+      <button class="secondary" onclick="document.getElementById('fatal-error-banner').style.display='none'">Dismiss</button>
+    </div>
+  </div>
+</div>
+<script>
+/* Early, dependency-free error guard — registered before the main app script runs,
+   so even a catastrophic init failure surfaces a readable message instead of a blank page. */
+(function(){
+  function show(msg){
+    try{
+      var el = document.getElementById('fatal-error-banner');
+      var m = document.getElementById('fatal-error-msg');
+      if(m) m.textContent = msg || 'Unknown error';
+      if(el) el.style.display = 'block';
+    }catch(err){ /* nothing more we can do */ }
+  }
+  window.addEventListener('error', function(e){
+    show((e && e.message) ? e.message : 'A script error occurred.');
+    if(e && e.error && e.error.stack) console.error(e.error.stack);
+  });
+  window.addEventListener('unhandledrejection', function(e){
+    var reason = e && e.reason;
+    show('Unhandled promise rejection: ' + (reason && reason.message ? reason.message : String(reason)));
+  });
+  window.__marginiqShowFatal = show;
+})();
+</script>
+<!-- Mobile-only compact header + slide-out nav drawer trigger. Hidden entirely on
+     desktop (>=768px) via CSS; the existing #sidebar is reused as the drawer. -->
+<div id="mobile-topbar">
+  <button id="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" onclick="openMobileNav()">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div class="mobile-brand"><div class="brand-logo">IQ</div><span>MarginIQ</span></div>
+</div>
+<div id="mobile-nav-backdrop" onclick="closeMobileNav()"></div>
+<div id="shell">
+  <aside id="sidebar">
+    <button id="mobile-nav-close" aria-label="Close navigation menu" onclick="closeMobileNav()">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="brand">
+      <div class="brand-mark">
+        <div class="brand-logo">IQ</div>
+        <div class="brand-name">MarginIQ</div>
+      </div>
+      <div class="brand-sub">Daily Margin Intelligence for Multi-Location Med Spas</div>
+    </div>
+    <nav id="nav-list"></nav>
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <div class="user-avatar">KL</div>
+        <div>
+          <div class="user-name">Katie Larabee</div>
+          <div class="user-role">RDO · Portfolio Ops</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div id="main">
+    <div id="topbar"></div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<script>
+/* ============ UTIL / RNG ============ */
+function mulberry32(seed){
+  return function(){
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function seededRng(str){
+  let h = 1779033703 ^ str.length;
+  for(let i=0;i<str.length;i++){h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h<<13)|(h>>>19);}
+  return mulberry32(h);
+}
+function rand(rng,min,max){return min + rng()*(max-min);}
+function randInt(rng,min,max){return Math.floor(rand(rng,min,max+1));}
+function pick(rng,arr){return arr[Math.floor(rng()*arr.length)];}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function fmtMoney(v,opts){
+  opts=opts||{};
+  const neg = v<0; v=Math.abs(v);
+  let s = v>=1000 ? (v/1000).toFixed(v>=10000?0:1)+'k' : v.toFixed(opts.cents?2:0);
+  if(opts.full){ s = v.toLocaleString('en-US',{maximumFractionDigits:opts.cents?2:0}); }
+  return (neg?'-':(opts.plus?'+':''))+'$'+s;
+}
+function fmtFull(v){ return (v<0?'-':'')+'$'+Math.round(Math.abs(v)).toLocaleString('en-US'); }
+function fmtPct(v,d){ return v.toFixed(d===undefined?1:d)+'%'; }
+function fmtDate(d){ return d.toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
+function fmtDateFull(d){ return d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}); }
+function isoDate(d){ return d.toISOString().slice(0,10); }
+function addDays(d,n){ const r=new Date(d); r.setDate(r.getDate()+n); return r; }
+const TODAY = new Date('2026-08-12T12:00:00');
+const YESTERDAY = addDays(TODAY,-1);
+
+/* ===================================================================
+   MARGINIQ MOCK DATA ENGINE
+   =================================================================== */
+const NDAYS = 120; // day index 119 = YESTERDAY, 0 = 119 days before yesterday
+function dayDate(i){ return addDays(YESTERDAY, i-(NDAYS-1)); }
+function dayIndexForDate(d){ const diff = Math.round((d - dayDate(0))/86400000); return diff; }
+
+const COMPANIES = [
+  {id:'lumiere', name:'Lumière Aesthetics Group'},
+  {id:'radiance', name:'Radiance Partners'},
+  {id:'bloom', name:'Bloom Med Spa Collective'},
+  {id:'skinwell', name:'Skinwell Holdings'},
+  {id:'vero', name:'Vero Aesthetics'},
+  {id:'elevate', name:'Elevate MedSpa Group'},
+  {id:'southernglow', name:'Southern Glow Partners'},
+  {id:'solstice', name:'Solstice Aesthetics'},
+  {id:'peachtree', name:'Peachtree Aesthetic Partners'},
+  {id:'heartland', name:'Heartland Med Spa Co.'},
+  {id:'windycity', name:'Windy City Aesthetics'},
+  {id:'buckeye', name:'Buckeye Beauty Group'},
+];
+
+// tier -> approx weekday base net revenue
+const TIER_BASE = {flagship:13800, large:10200, mid:7900, small:6100};
+
+const LOCATION_DEFS = [
+  {id:'dallas', name:'Dallas', state:'TX', company:'lumiere', tier:'flagship', laborTarget:24.8, discountBase:6.1, addonBase:24, rebookBase:55, retailBase:18, status:'critical'},
+  {id:'fortworth', name:'Fort Worth', state:'TX', company:'lumiere', tier:'small', laborTarget:25.5, discountBase:6.8, addonBase:26, rebookBase:58, retailBase:19, status:'healthy'},
+  {id:'southlake', name:'Southlake', state:'TX', company:'lumiere', tier:'mid', laborTarget:25.0, discountBase:7.0, addonBase:25, rebookBase:54, retailBase:17, status:'watch'},
+  {id:'frisco', name:'Frisco', state:'TX', company:'radiance', tier:'large', laborTarget:25.2, discountBase:6.4, addonBase:27, rebookBase:56, retailBase:18, status:'critical'},
+  {id:'plano', name:'Plano', state:'TX', company:'radiance', tier:'mid', laborTarget:25.6, discountBase:6.9, addonBase:29, rebookBase:59, retailBase:20, status:'healthy'},
+  {id:'austin', name:'Austin', state:'TX', company:'bloom', tier:'large', laborTarget:26.0, discountBase:7.2, addonBase:23, rebookBase:52, retailBase:16, status:'watch'},
+  {id:'sanantonio', name:'San Antonio', state:'TX', company:'bloom', tier:'mid', laborTarget:25.4, discountBase:6.6, addonBase:24, rebookBase:55, retailBase:17, status:'healthy'},
+  {id:'houston', name:'Houston', state:'TX', company:'skinwell', tier:'flagship', laborTarget:25.1, discountBase:7.8, addonBase:21, rebookBase:50, retailBase:15, status:'critical'},
+  {id:'scottsdale', name:'Scottsdale', state:'AZ', company:'vero', tier:'flagship', laborTarget:24.5, discountBase:5.8, addonBase:30, rebookBase:61, retailBase:21, status:'healthy'},
+  {id:'phoenix', name:'Phoenix', state:'AZ', company:'vero', tier:'mid', laborTarget:25.8, discountBase:6.7, addonBase:24, rebookBase:53, retailBase:17, status:'healthy'},
+  {id:'denver', name:'Denver', state:'CO', company:'elevate', tier:'large', laborTarget:26.2, discountBase:7.4, addonBase:22, rebookBase:51, retailBase:16, status:'watch'},
+  {id:'nashville', name:'Nashville', state:'TN', company:'southernglow', tier:'large', laborTarget:25.3, discountBase:6.5, addonBase:26, rebookBase:57, retailBase:19, status:'healthy'},
+  {id:'charlotte', name:'Charlotte', state:'NC', company:'southernglow', tier:'mid', laborTarget:25.7, discountBase:6.8, addonBase:25, rebookBase:55, retailBase:18, status:'healthy'},
+  {id:'tampa', name:'Tampa', state:'FL', company:'solstice', tier:'large', laborTarget:26.4, discountBase:7.6, addonBase:22, rebookBase:50, retailBase:16, status:'watch'},
+  {id:'orlando', name:'Orlando', state:'FL', company:'solstice', tier:'mid', laborTarget:25.2, discountBase:6.3, addonBase:27, rebookBase:56, retailBase:19, status:'healthy'},
+  {id:'atlanta', name:'Atlanta', state:'GA', company:'peachtree', tier:'large', laborTarget:25.0, discountBase:6.2, addonBase:28, rebookBase:58, retailBase:20, status:'healthy'},
+  {id:'kansascity', name:'Kansas City', state:'MO', company:'heartland', tier:'small', laborTarget:25.9, discountBase:6.9, addonBase:23, rebookBase:53, retailBase:17, status:'healthy'},
+  {id:'stlouis', name:'St. Louis', state:'MO', company:'heartland', tier:'small', laborTarget:26.1, discountBase:7.1, addonBase:22, rebookBase:52, retailBase:16, status:'healthy'},
+  {id:'chicago', name:'Chicago', state:'IL', company:'windycity', tier:'flagship', laborTarget:25.6, discountBase:6.9, addonBase:25, rebookBase:54, retailBase:18, status:'healthy'},
+  {id:'columbus', name:'Columbus', state:'OH', company:'buckeye', tier:'small', laborTarget:25.3, discountBase:6.5, addonBase:24, rebookBase:54, retailBase:17, status:'healthy'},
+];
+
+const DOW_MULT = [0.78,0.86,0.90,0.94,1.08,1.32,1.12]; // Sun..Sat
+
+const PROVIDER_FIRST = ['Sarah','Emily','Ashley','Jessica','Amanda','Brittany','Megan','Lauren','Rachel','Kayla','Nicole','Taylor','Hannah','Olivia','Madison','Chloe','Grace','Victoria','Samantha','Alexis','Morgan','Jordan','Casey','Riley','Devon','Marcus','James','Daniel','Ryan','Kevin'];
+const PROVIDER_LAST = ['Bennett','Coleman','Reyes','Foster','Hayes','Bryant','Simmons','Patel','Nguyen','Kim','Rossi','Whitfield','Sutton','Marsh','Doyle','Pierce','Lambert','Cho','Osei','Alvarez','Chandler','Voss','Kessler','Marlowe','Ingram'];
+const PROV_TYPES = ['Injector','Esthetician','Laser Tech'];
+
+function makeRng(locId, salt){ return seededRng(locId+'::'+salt); }
+
+/* ---------- Providers ---------- */
+const PROVIDERS_BY_LOC = {};
+(function genProviders(){
+  LOCATION_DEFS.forEach(loc=>{
+    const rng = makeRng(loc.id,'providers');
+    const n = randInt(rng,3,5);
+    const used = new Set();
+    const list = [];
+    for(let i=0;i<n;i++){
+      let name;
+      do{ name = pick(rng,PROVIDER_FIRST)+' '+pick(rng,PROVIDER_LAST); }while(used.has(name));
+      used.add(name);
+      // First 3 providers deterministically cover Injector / Esthetician / Laser Tech once each,
+      // so every location has genuine data for every service category (n is always 3-5).
+      const type = i < PROV_TYPES.length ? PROV_TYPES[i] : PROV_TYPES[randInt(rng,0,2)];
+      list.push({
+        id: loc.id+'-p'+i,
+        name, type, locId: loc.id,
+        seniorityYears: randInt(rng,1,9),
+      });
+    }
+    PROVIDERS_BY_LOC[loc.id] = list;
+  });
+})();
+
+/* ---------- Service category model ----------
+   Categories map 1:1 to the provider types we actually model (Injector / Esthetician / Laser Tech).
+   "Body Contouring" and "Wellness" were removed rather than shipped as decorative, non-functional
+   filter options: there is no provider type, revenue, or leakage data backing them. A location's
+   revenue "share" of a category is modeled as that category's share of the location's provider
+   headcount — a documented simplification, not a claim of real per-transaction category data. */
+const CATEGORY_TO_TYPE = {'Injectables':'Injector', 'Laser':'Laser Tech', 'Skin / Facial':'Esthetician'};
+const SERVICE_CATEGORIES = ['All Categories','Injectables','Laser','Skin / Facial'];
+const LOC_CATEGORY_SHARE = {};
+LOCATION_DEFS.forEach(loc=>{
+  const providers = PROVIDERS_BY_LOC[loc.id];
+  const counts = {Injector:0, 'Laser Tech':0, Esthetician:0};
+  providers.forEach(p=>{ if(counts[p.type]!==undefined) counts[p.type]++; });
+  const total = providers.length || 1;
+  LOC_CATEGORY_SHARE[loc.id] = {Injector:counts.Injector/total, 'Laser Tech':counts['Laser Tech']/total, Esthetician:counts.Esthetician/total};
+});
+function categoryMultiplier(locId, category){
+  if(!category || category==='all' || category==='All Categories') return 1;
+  const type = CATEGORY_TO_TYPE[category];
+  if(!type) return 1;
+  const share = (LOC_CATEGORY_SHARE[locId]||{})[type];
+  return typeof share==='number' ? share : 0;
+}
+
+/* ---------- Model calibration (learning-loop multipliers) ----------
+   Starts neutral (1.0×) for every leakage/opportunity category. These multipliers are only ever
+   changed through the explicit, capped, multi-outcome-gated approval flow in the Learning &
+   Calibration panel (Ask MarginIQ) — never automatically from a single recorded outcome. */
+const CALIBRATION_CATEGORIES = ['labor','discount','membership','cancellations','refunds','capacity','upsell','membershipConv','rebooking','retail'];
+const CALIBRATION = {};
+CALIBRATION_CATEGORIES.forEach(c=>{ CALIBRATION[c] = {multiplier:1, history:[]}; });
+
+/* ---------- Daily series per location ---------- */
+const DAILY_BY_LOC = {};
+
+function genLocationSeries(loc){
+  const rng = makeRng(loc.id,'daily');
+  const base = TIER_BASE[loc.tier];
+  const trend = rand(rng,-0.0009,0.0014); // slow drift per day
+  const days = [];
+  // pick a "recurring problem weekday" for critical/watch locations for pattern narratives
+  const recurWeekday = loc.status!=='healthy' ? randInt(rng,1,5) : -1;
+  const providers = PROVIDERS_BY_LOC[loc.id];
+  const nProv = providers.length;
+
+  for(let i=0;i<NDAYS;i++){
+    const d = dayDate(i);
+    const dow = d.getDay();
+    const seasonal = 1 + 0.05*Math.sin((i/365)*2*Math.PI*4);
+    const noise = rand(rng,0.90,1.10);
+    const trendMult = 1 + trend*i;
+    const expectedRevenue = base * DOW_MULT[dow] * trendMult * seasonal;
+    let sevMult = loc.status==='critical'?2.5:loc.status==='watch'?1.9:0.6;
+    const isRecurDay = (dow===recurWeekday);
+    const recurBoost = isRecurDay ? rand(rng,1.3,1.9) : 1;
+
+    // leakage categories ($ / day)
+    const laborLeak = Math.max(12, rand(rng,20,130)*sevMult*recurBoost*(expectedRevenue/base));
+    const discountLeak = Math.max(10, rand(rng,15,110)*sevMult*(expectedRevenue/base));
+    const membershipLeak = Math.max(8, rand(rng,10,90)*sevMult*(expectedRevenue/base));
+    const cancelLeak = Math.max(8, rand(rng,13,95)*sevMult*recurBoost*(expectedRevenue/base));
+    const refundLeak = Math.max(4, rand(rng,5,55)*sevMult*(expectedRevenue/base));
+    const totalLeak = laborLeak+discountLeak+membershipLeak+cancelLeak+refundLeak;
+
+    const actualRevenue = expectedRevenue - totalLeak*0.62 - rand(rng,-90,90)*noise;
+
+    // opportunity categories ($/day, theoretical)
+    const oppMult = 0.5 + rng()*1.1;
+    const capacityOpp = Math.max(18, rand(rng,40,180)*oppMult*(expectedRevenue/base));
+    const upsellOpp = Math.max(14, rand(rng,30,140)*oppMult*(expectedRevenue/base));
+    const membershipConvOpp = Math.max(10, rand(rng,20,100)*oppMult*(expectedRevenue/base));
+    const rebookOpp = Math.max(8, rand(rng,15,80)*oppMult*(expectedRevenue/base));
+    const retailOpp = Math.max(6, rand(rng,10,60)*oppMult*(expectedRevenue/base));
+
+    // labor
+    const laborPctExpected = loc.laborTarget + rand(rng,-0.4,0.4);
+    const laborPctActual = laborPctExpected + (laborLeak/expectedRevenue)*100*2.1 + rand(rng,-0.3,0.3);
+    const laborCostActual = actualRevenue*laborPctActual/100;
+    const laborCostExpected = expectedRevenue*laborPctExpected/100;
+    const scheduledHours = Math.round((nProv*7.6 + rand(rng,-2,3))*10)/10;
+    const overtimeHours = Math.max(0, rand(rng,0,2.2)*sevMult*recurBoost);
+    const workedHours = scheduledHours + overtimeHours;
+    const providerProductiveHours = Math.max(4,workedHours * rand(rng,0.68,0.86));
+    const paidUnbookedHours = Math.max(0, workedHours - providerProductiveHours);
+    const overtimeCost = overtimeHours * rand(rng,42,58);
+
+    // discounting
+    const discountPctActual = loc.discountBase + (discountLeak/expectedRevenue)*100*3.4 + rand(rng,-0.4,0.4);
+    const discountDollars = expectedRevenue*discountPctActual/100;
+    const refundsDollars = refundLeak*0.9;
+
+    // cancellations
+    const totalAppts = Math.round(nProv*rand(rng,7,11));
+    const cancellations = Math.max(0,Math.round(rand(rng,0,3)*sevMult));
+    const noShows = Math.max(0,Math.round(rand(rng,0,2)*sevMult*recurBoost));
+    const lateCancels = Math.max(0,Math.round(rand(rng,0,2)));
+
+    // membership
+    const activeMembers = Math.round(base/11 + rand(rng,-4,4));
+    const renewalsDue = Math.max(0,Math.round(activeMembers*0.032 + rand(rng,-1,1)));
+    const renewPct = clamp(88 - sevMult*6 + rand(rng,-4,4),58,97);
+    const renewed = Math.round(renewalsDue*renewPct/100);
+    const failedPayments = Math.max(0,renewalsDue-renewed-Math.round(rand(rng,0,1)));
+    const cancelledMemberships = Math.max(0,renewalsDue-renewed-failedPayments);
+
+    // upsell / addon / retail / rebooking
+    const addonRateActual = clamp(loc.addonBase - (sevMult-0.55)*9 + rand(rng,-3,3) - (isRecurDay?4:0),6,42);
+    const addonRevenue = Math.max(0, actualRevenue*0.04*(addonRateActual/loc.addonBase));
+    const retailAttachPct = clamp(loc.retailBase + rand(rng,-3,3),4,34);
+    const membershipConvPct = clamp(22 - (sevMult-0.55)*5 + rand(rng,-4,4),6,42);
+    const rebookingPct = clamp(loc.rebookBase - (sevMult-0.55)*7 + rand(rng,-4,4),30,74);
+
+    // capacity
+    const availableProviderHours = Math.round((nProv*8.2)*10)/10;
+    const utilizationPct = clamp(58 + (expectedRevenue/base-1)*40 - sevMult*4 + rand(rng,-5,5),42,96);
+    const bookedHours = availableProviderHours*utilizationPct/100;
+    const completedHours = bookedHours*rand(rng,0.90,0.99);
+
+    const newClients = Math.round(totalAppts*rand(rng,0.18,0.34));
+    const returningClients = totalAppts-newClients;
+
+    days.push({
+      date:d, iso:isoDate(d), dow,
+      expectedRevenue, actualRevenue,
+      variance: actualRevenue-expectedRevenue,
+      laborPctActual, laborPctExpected, laborCostActual, laborCostExpected,
+      scheduledHours, workedHours, overtimeHours, overtimeCost, providerProductiveHours, paidUnbookedHours,
+      revenuePerLaborHour: actualRevenue/Math.max(1,workedHours),
+      discountPctActual, discountDollars, refundsDollars,
+      cancellations, noShows, lateCancels, totalAppts,
+      activeMembers, renewalsDue, renewed, failedPayments, cancelledMemberships,
+      mrr: activeMembers*214,
+      addonRateActual, addonRevenue, retailAttachPct, membershipConvPct, rebookingPct,
+      availableProviderHours, bookedHours, completedHours, utilizationPct,
+      newClients, returningClients,
+      leak:{labor:laborLeak, discount:discountLeak, membership:membershipLeak, cancellations:cancelLeak, refunds:refundLeak, total:totalLeak},
+      opp:{capacity:capacityOpp, upsell:upsellOpp, membershipConv:membershipConvOpp, rebooking:rebookOpp, retail:retailOpp, total:capacityOpp+upsellOpp+membershipConvOpp+rebookOpp+retailOpp},
+      isRecurDay, recurWeekday,
+    });
+  }
+  return days;
+}
+
+LOCATION_DEFS.forEach(loc=>{ DAILY_BY_LOC[loc.id] = genLocationSeries(loc); });
+
+/* ---------- Hero overrides for "yesterday" (index NDAYS-1) to match narrative exactly ---------- */
+(function applyHeroOverrides(){
+  const Y = NDAYS-1;
+
+  function setDay(locId, patch){
+    const rec = DAILY_BY_LOC[locId][Y];
+    Object.assign(rec, patch);
+    rec.leak.total = rec.leak.labor+rec.leak.discount+rec.leak.membership+rec.leak.cancellations+rec.leak.refunds;
+    rec.opp.total = rec.opp.capacity+rec.opp.upsell+rec.opp.membershipConv+rec.opp.rebooking+rec.opp.retail;
+  }
+
+  // DALLAS — labor + discount blowout
+  setDay('dallas',{
+    expectedRevenue:14180, actualRevenue:13540, variance:-640,
+    laborPctActual:31.2, laborPctExpected:24.8,
+    overtimeHours:11.0, paidUnbookedHours:6.2,
+    laborCostActual:13540*0.312, laborCostExpected:14180*0.248,
+    discountPctActual:11.8, discountDollars:14180*0.118,
+    leak:{labor:1184, discount:1420, membership:980, cancellations:780, refunds:456, total:0},
+  });
+
+  // FRISCO — monetization / add-on conversion issue, not labor
+  setDay('frisco',{
+    expectedRevenue:10760, actualRevenue:10590, variance:-170,
+    addonRateActual:14, // vs 27 trailing
+    leak:{labor:380, discount:420, membership:610, cancellations:1200, refunds:500, total:0},
+    opp:{capacity:340, upsell:1220, membershipConv:260, rebooking:210, retail:140, total:0},
+  });
+
+  // SOUTHLAKE — membership churn concern
+  setDay('southlake',{
+    leak:{labor:320, discount:260, membership:900, cancellations:290, refunds:100, total:0},
+  });
+
+  // PLANO — healthy, but add-on conversion opportunity
+  setDay('plano',{
+    leak:{labor:95, discount:80, membership:65, cancellations:70, refunds:30, total:0},
+    opp:{capacity:220, upsell:950, membershipConv:160, rebooking:140, retail:110, total:0},
+  });
+
+  // FORT WORTH — healthy, unused capacity opportunity Friday
+  setDay('fortworth',{
+    leak:{labor:70, discount:60, membership:55, cancellations:45, refunds:25, total:0},
+    opp:{capacity:2300, upsell:180, membershipConv:120, rebooking:90, retail:70, total:0},
+  });
+
+  // Fixed forward-looking / narrative-specific numbers
+  DAILY_BY_LOC['frisco'][Y].tomorrowExcessHours = 14;
+  DAILY_BY_LOC['frisco'][Y].tomorrowSavings = 1060;
+  DAILY_BY_LOC['fortworth'][Y].fridayUnusedHours = 7.5;
+  DAILY_BY_LOC['fortworth'][Y].fridayOpportunity = 2300;
+  DAILY_BY_LOC['southlake'][Y].mrrAtRisk = 1890;
+  DAILY_BY_LOC['southlake'][Y].mrrAtRiskMembers = 7;
+  DAILY_BY_LOC['plano'][Y].addonGapPts = 13;
+})();
+
+/* ---------- Scale portfolio yesterday net revenue toward a realistic executive figure ----------
+   Every dollar-denominated field derived from revenue must scale proportionally along with
+   actualRevenue/expectedRevenue, or downstream reconciliation identities (e.g. discountDollars
+   === expectedRevenue × discountPctActual/100, laborCostActual/actualRevenue === laborPctActual)
+   silently break. Percentage/ratio fields (already revenue-relative) and counts/hours are left
+   untouched; membership MRR is deliberately independent of the revenue scale. */
+(function scaleRevenue(){
+  const Y = NDAYS-1;
+  let sum = 0;
+  LOCATION_DEFS.forEach(l=> sum += DAILY_BY_LOC[l.id][Y].actualRevenue);
+  const target = 184240;
+  const scale = target/sum;
+  LOCATION_DEFS.forEach(l=>{
+    for(let i=0;i<NDAYS;i++){
+      const r = DAILY_BY_LOC[l.id][i];
+      r.actualRevenue *= scale; r.expectedRevenue *= scale; r.variance = r.actualRevenue-r.expectedRevenue;
+      r.laborCostActual *= scale; r.laborCostExpected *= scale; r.overtimeCost *= scale;
+      r.discountDollars *= scale; r.refundsDollars *= scale; r.addonRevenue *= scale;
+      r.revenuePerLaborHour = r.actualRevenue/Math.max(1,r.workedHours);
+      ['labor','discount','membership','cancellations','refunds'].forEach(k=>{ r.leak[k]*=scale; });
+      r.leak.total = r.leak.labor+r.leak.discount+r.leak.membership+r.leak.cancellations+r.leak.refunds;
+      ['capacity','upsell','membershipConv','rebooking','retail'].forEach(k=>{ r.opp[k]*=scale; });
+      r.opp.total = r.opp.capacity+r.opp.upsell+r.opp.membershipConv+r.opp.rebooking+r.opp.retail;
+      r.mrr = r.mrr; // membership MRR left independent of the revenue scale
+    }
+  });
+})();
+
+/* ---------- Location lookup helpers ---------- */
+const LOC_BY_ID = {}; LOCATION_DEFS.forEach(l=>LOC_BY_ID[l.id]=l);
+const COMPANY_BY_ID = {}; COMPANIES.forEach(c=>COMPANY_BY_ID[c.id]=c);
+
+function statusForImpact(leakTotal){
+  if(leakTotal>=3000) return 'critical';
+  if(leakTotal>=475) return 'watch';
+  return 'healthy';
+}
+// finalize status per location using yesterday leak total (keeps hero locations consistent)
+LOCATION_DEFS.forEach(l=>{
+  const y = DAILY_BY_LOC[l.id][NDAYS-1];
+  l.status = statusForImpact(y.leak.total);
+  l.yesterdayImpact = y.leak.total;
+});
+
+/* ---------- Range aggregation ---------- */
+const RANGE_DEFS = {
+  today: ()=>({start:NDAYS-1,end:NDAYS-1,partial:true}),
+  yesterday: ()=>({start:NDAYS-1,end:NDAYS-1}),
+  last7: ()=>({start:NDAYS-7,end:NDAYS-1}),
+  mtd: ()=>{ const first=new Date(YESTERDAY.getFullYear(),YESTERDAY.getMonth(),1); return {start:dayIndexForDate(first),end:NDAYS-1}; },
+  qtd: ()=>{ const q=Math.floor(YESTERDAY.getMonth()/3); const first=new Date(YESTERDAY.getFullYear(),q*3,1); return {start:Math.max(0,dayIndexForDate(first)),end:NDAYS-1}; },
+};
+function customRangeIdx(startDate,endDate){
+  return {start:clamp(dayIndexForDate(startDate),0,NDAYS-1), end:clamp(dayIndexForDate(endDate),0,NDAYS-1)};
+}
+
+// category: one of SERVICE_CATEGORIES ('all'/'All Categories' = no filtering).
+// Revenue, hours, and leak/opportunity dollars scale by that category's modeled share of the
+// location's business (see categoryMultiplier). Membership fields are deliberately NOT scaled —
+// memberships are not modeled as category-specific. Leak/opp dollars also pass through the
+// current model-calibration multiplier for their category (neutral 1.0× until an approved
+// learning-loop adjustment changes it).
+function aggregateLocation(locId, start, end, category){
+  category = category || 'all';
+  const catMult = categoryMultiplier(locId, category);
+  const days = DAILY_BY_LOC[locId].slice(start,end+1);
+  const n = days.length || 1;
+  const sum = f=>days.reduce((a,d)=>a+f(d),0);
+  const avg = f=>days.length? sum(f)/days.length : 0;
+  const expectedRevenue = sum(d=>d.expectedRevenue)*catMult;
+  const actualRevenue = sum(d=>d.actualRevenue)*catMult;
+  const leak = {
+    labor:sum(d=>d.leak.labor)*catMult*CALIBRATION.labor.multiplier,
+    discount:sum(d=>d.leak.discount)*catMult*CALIBRATION.discount.multiplier,
+    membership:sum(d=>d.leak.membership)*catMult*CALIBRATION.membership.multiplier,
+    cancellations:sum(d=>d.leak.cancellations)*catMult*CALIBRATION.cancellations.multiplier,
+    refunds:sum(d=>d.leak.refunds)*catMult*CALIBRATION.refunds.multiplier,
+  };
+  leak.total = leak.labor+leak.discount+leak.membership+leak.cancellations+leak.refunds;
+  const opp = {
+    capacity:sum(d=>d.opp.capacity)*catMult*CALIBRATION.capacity.multiplier,
+    upsell:sum(d=>d.opp.upsell)*catMult*CALIBRATION.upsell.multiplier,
+    membershipConv:sum(d=>d.opp.membershipConv)*catMult*CALIBRATION.membershipConv.multiplier,
+    rebooking:sum(d=>d.opp.rebooking)*catMult*CALIBRATION.rebooking.multiplier,
+    retail:sum(d=>d.opp.retail)*catMult*CALIBRATION.retail.multiplier,
+  };
+  opp.total = opp.capacity+opp.upsell+opp.membershipConv+opp.rebooking+opp.retail;
+  const laborCostActual = sum(d=>d.laborCostActual)*catMult, laborCostExpected = sum(d=>d.laborCostExpected)*catMult;
+  const workedHoursSum = sum(d=>d.workedHours)*catMult;
+  return {
+    locId, n:days.length, category, categoryMultiplier:catMult,
+    expectedRevenue, actualRevenue, variance:actualRevenue-expectedRevenue,
+    variancePct: expectedRevenue ? (actualRevenue-expectedRevenue)/expectedRevenue*100 : 0,
+    leak, opp,
+    laborPctActual: actualRevenue ? laborCostActual/actualRevenue*100 : 0,
+    laborPctExpected: expectedRevenue ? laborCostExpected/expectedRevenue*100 : 0,
+    laborCostActual, laborCostExpected,
+    overtimeHours:sum(d=>d.overtimeHours)*catMult, overtimeCost:sum(d=>d.overtimeCost)*catMult,
+    scheduledHours:sum(d=>d.scheduledHours)*catMult, workedHours:workedHoursSum,
+    providerProductiveHours:sum(d=>d.providerProductiveHours)*catMult, paidUnbookedHours:sum(d=>d.paidUnbookedHours)*catMult,
+    revenuePerLaborHour: actualRevenue/Math.max(1,workedHoursSum),
+    discountPctActual: avg(d=>d.discountPctActual), discountDollars:sum(d=>d.discountDollars)*catMult,
+    refundsDollars:sum(d=>d.refundsDollars)*catMult,
+    cancellations:sum(d=>d.cancellations)*catMult, noShows:sum(d=>d.noShows)*catMult, lateCancels:sum(d=>d.lateCancels)*catMult,
+    utilizationPct: avg(d=>d.utilizationPct),
+    addonRateActual: avg(d=>d.addonRateActual), addonRevenue:sum(d=>d.addonRevenue)*catMult,
+    retailAttachPct: avg(d=>d.retailAttachPct), membershipConvPct: avg(d=>d.membershipConvPct), rebookingPct: avg(d=>d.rebookingPct),
+    // Membership fields intentionally NOT category-scaled — see module comment above.
+    activeMembers: days[n-1] ? days[n-1].activeMembers : 0, renewalsDue:sum(d=>d.renewalsDue), renewed:sum(d=>d.renewed),
+    failedPayments:sum(d=>d.failedPayments), cancelledMemberships:sum(d=>d.cancelledMemberships),
+    mrr: days[n-1] ? days[n-1].mrr : 0,
+    newClients:sum(d=>d.newClients)*catMult, returningClients:sum(d=>d.returningClients)*catMult,
+    days,
+  };
+}
+
+function aggregatePortfolio(locIds, start, end, category){
+  category = category || 'all';
+  const aggs = locIds.map(id=>aggregateLocation(id,start,end,category));
+  const sum = f=>aggs.reduce((a,x)=>a+f(x),0);
+  const expectedRevenue = sum(x=>x.expectedRevenue), actualRevenue = sum(x=>x.actualRevenue);
+  const laborCostActual = sum(x=>x.laborCostActual), laborCostExpected = sum(x=>x.laborCostExpected);
+  const workedHours = sum(x=>x.workedHours);
+  const leak = {labor:sum(x=>x.leak.labor),discount:sum(x=>x.leak.discount),membership:sum(x=>x.leak.membership),cancellations:sum(x=>x.leak.cancellations),refunds:sum(x=>x.leak.refunds)};
+  leak.total = leak.labor+leak.discount+leak.membership+leak.cancellations+leak.refunds;
+  const opp = {capacity:sum(x=>x.opp.capacity),upsell:sum(x=>x.opp.upsell),membershipConv:sum(x=>x.opp.membershipConv),rebooking:sum(x=>x.opp.rebooking),retail:sum(x=>x.opp.retail)};
+  opp.total = opp.capacity+opp.upsell+opp.membershipConv+opp.rebooking+opp.retail;
+  const totalUtil = aggs.length ? aggs.reduce((a,x)=>a+x.utilizationPct,0)/aggs.length : 0;
+  const mrr = sum(x=>x.mrr);
+  return {
+    category, expectedRevenue, actualRevenue, variance:actualRevenue-expectedRevenue,
+    variancePct: expectedRevenue ? (actualRevenue-expectedRevenue)/expectedRevenue*100 : 0,
+    leak, opp,
+    laborPctActual: actualRevenue ? laborCostActual/actualRevenue*100 : 0,
+    laborPctExpected: expectedRevenue ? laborCostExpected/expectedRevenue*100 : 0,
+    workedHours, utilizationPct: totalUtil, mrr, locAggs: aggs,
+  };
+}
+
+const ALL_LOC_IDS = LOCATION_DEFS.map(l=>l.id);
+
+function priorPeriod(start,end){
+  const len = end-start+1;
+  return {start:start-len,end:start-1};
+}
+
+/* ---------- Provider performance aggregation (last 30 days) ---------- */
+const PROVIDER_PERF = {};
+(function genProviderPerf(){
+  const {start,end} = RANGE_DEFS.last7 ? {start:NDAYS-30,end:NDAYS-1} : {};
+  LOCATION_DEFS.forEach(loc=>{
+    const providers = PROVIDERS_BY_LOC[loc.id];
+    const locDays = DAILY_BY_LOC[loc.id].slice(NDAYS-30,NDAYS);
+    providers.forEach((p,idx)=>{
+      const rng = makeRng(p.id,'perf');
+      const share = 1/providers.length;
+      const clientsSeen = Math.round(locDays.reduce((a,d)=>a+d.totalAppts,0)*share*rand(rng,0.75,1.25));
+      const revenue = locDays.reduce((a,d)=>a+d.actualRevenue,0)*share*rand(rng,0.7,1.35);
+      const revenuePerClient = revenue/Math.max(1,clientsSeen);
+      const hoursWorked = locDays.reduce((a,d)=>a+d.workedHours,0)*share*rand(rng,0.8,1.2);
+      const revenuePerHour = revenue/Math.max(1,hoursWorked);
+      const avgTicket = revenuePerClient*rand(rng,0.85,1.05);
+      const newClients = Math.round(clientsSeen*rand(rng,0.14,0.34));
+      const returningClients = clientsSeen-newClients;
+      const returningPct = returningClients/Math.max(1,clientsSeen)*100;
+      let addonBase = loc.addonBase;
+      let perfDrag = 1;
+      // Sarah headline scenario at a flagship-tier location w/ injectors
+      const isSarahScenario = (p.name==='Sarah Bennett');
+      const upsellPct = clamp((isSarahScenario?9:addonBase+rand(rng,-11,9)),4,46);
+      const addOnRevenue = revenue*0.05*(upsellPct/addonBase);
+      const retailAttachmentPct = clamp(loc.retailBase+rand(rng,-8,8),3,36);
+      const membershipOfferPct = clamp(70+rand(rng,-20,20),35,96);
+      const membershipConversionPct = clamp(20+rand(rng,-12,14),4,44);
+      const rebookingPct = clamp(loc.rebookBase+rand(rng,-14,10),28,78);
+      const discountPct = clamp(loc.discountBase+rand(rng,-2.5,4.5),2,18);
+      const utilizationPct = clamp(72+rand(rng,-22,18),35,98);
+      const cancellationPct = clamp(6+rand(rng,-3,6),0,18);
+      const noShowPct = clamp(3+rand(rng,-2,5),0,14);
+      PROVIDER_PERF[p.id] = {
+        ...p, clientsSeen, revenue, revenuePerClient, revenuePerHour, avgTicket, newClients, returningClients, returningPct,
+        upsellPct, addOnRevenue, retailAttachmentPct, membershipOfferPct, membershipConversionPct, rebookingPct,
+        discountPct, utilizationPct, cancellationPct, noShowPct, hoursWorked, isSarahScenario,
+      };
+    });
+  });
+})();
+
+function providerTypeBenchmark(type, excludeId){
+  const list = Object.values(PROVIDER_PERF).filter(p=>p.type===type && p.id!==excludeId);
+  const med = arr=>{ const s=[...arr].sort((a,b)=>a-b); return s[Math.floor(s.length/2)]||0; };
+  return {
+    revenuePerClient: med(list.map(p=>p.revenuePerClient)),
+    upsellPct: med(list.map(p=>p.upsellPct)),
+    rebookingPct: med(list.map(p=>p.rebookingPct)),
+    revenuePerHour: med(list.map(p=>p.revenuePerHour)),
+    retailAttachmentPct: med(list.map(p=>p.retailAttachmentPct)),
+  };
+}
+
+// Force the Sarah-style headline insight to be concrete & internally consistent
+(function tuneSarahScenario(){
+  const sarah = Object.values(PROVIDER_PERF).find(p=>p.isSarahScenario);
+  if(!sarah) return;
+  const bench = providerTypeBenchmark('Injector', sarah.id);
+  sarah.revenuePerClient = bench.revenuePerClient*0.86;
+  sarah.upsellPct = 9;
+  sarah.clientVolumeRank = 2;
+})();
+
+/* ---------- Membership funnel & churn risk ---------- */
+const MEMBER_FIRST = ['Kimberly','Diane','Lauren','Maria','Jennifer','Angela','Christina','Melissa','Stephanie','Rebecca','Laura','Michelle','Amber','Courtney','Danielle'];
+const MEMBER_LAST = ['Whitaker','Cross','Delgado','Nolan','Franklin','Ortiz','Mercer','Vaughn','Petty','Sloan','Guerra','Dunn','Ashby','Ramsey','Kent'];
+const RISK_FACTORS = ['declining visit frequency','no upcoming appointment','lower recent spend','failed payment history','low engagement','long gap since last service'];
+
+const MEMBERSHIP_CHURN_RISK = {};
+(function genChurnRisk(){
+  LOCATION_DEFS.forEach(loc=>{
+    const rng = makeRng(loc.id,'churnrisk');
+    const y = DAILY_BY_LOC[loc.id][NDAYS-1];
+    let dueSoon = Math.round(y.activeMembers*rand(rng,0.08,0.16));
+    let highRisk = Math.max(0,Math.round(dueSoon*rand(rng,0.2,0.4)));
+    let mrrAtRisk = highRisk*214*rand(rng,0.85,1.15);
+    if(loc.id==='southlake'){ highRisk=7; mrrAtRisk=1890; dueSoon=Math.max(dueSoon,12); }
+    const members = [];
+    for(let i=0;i<highRisk;i++){
+      const rf = [];
+      const nf = randInt(rng,1,3);
+      const shuffled=[...RISK_FACTORS].sort(()=>rng()-0.5);
+      for(let j=0;j<nf;j++) rf.push(shuffled[j]);
+      members.push({
+        name: pick(rng,MEMBER_FIRST)+' '+pick(rng,MEMBER_LAST),
+        mrr: Math.round(rand(rng,169,299)),
+        daysSinceVisit: randInt(rng,38,120),
+        riskFactors: rf,
+        renewsInDays: randInt(rng,2,14),
+      });
+    }
+    MEMBERSHIP_CHURN_RISK[loc.id] = {dueSoon, highRisk, mrrAtRisk, members};
+  });
+})();
+
+/* ---------- Discount code / type breakdown ---------- */
+const DISCOUNT_TYPES = ['Corporate promotion','Membership benefit','Package pricing','Employee discount','Manager comp','Provider discretionary','Refund','Unexplained adjustment'];
+const DISCOUNT_CODES = ['WELCOME15','VIP-MEMBER','SPRINGPKG','STAFF-COMP','MGR-SAVE','LOYALTY10','REFERRAL20','BOGO-FILLER'];
+
+function discountBreakdownFor(locId,start,end,category){
+  const rng = makeRng(locId,'discbreak'+start+end);
+  const agg = aggregateLocation(locId,start,end,category);
+  const totalDiscount = agg.discountDollars;
+  const weights = DISCOUNT_TYPES.map(()=>rand(rng,0.4,1.6));
+  const wsum = weights.reduce((a,b)=>a+b,0);
+  return DISCOUNT_TYPES.map((t,i)=>({type:t, amount: totalDiscount*weights[i]/wsum}));
+}
+
+/* ---------- Capacity forecast (tomorrow) ---------- */
+const CAPACITY_FORECAST = {};
+(function genForecast(){
+  LOCATION_DEFS.forEach(loc=>{
+    const rng = makeRng(loc.id,'forecast');
+    const providers = PROVIDERS_BY_LOC[loc.id];
+    const injCount = providers.filter(p=>p.type==='Injector').length || 1;
+    let unusedHours = rand(rng,1.5,6.5);
+    let oppDollars = unusedHours*rand(rng,260,340);
+    let window = pick(rng,['Monday 9–11 AM','Tuesday 2–5 PM','Wednesday 10 AM–12 PM','Thursday 3–6 PM','Friday 1–4 PM','Saturday 8–10 AM']);
+    if(loc.id==='fortworth'){ unusedHours=7.5; oppDollars=2300; window='Friday 1–4 PM'; }
+    CAPACITY_FORECAST[loc.id] = {unusedHours, oppDollars, window, injCount};
+  });
+})();
+
+/* ---------- Sparkline helper: last N days actual revenue ---------- */
+function sparkSeries(locId,n){ return DAILY_BY_LOC[locId].slice(NDAYS-n,NDAYS).map(d=>d.actualRevenue); }
+function portfolioSpark(n,metric){
+  const days=[];
+  for(let i=NDAYS-n;i<NDAYS;i++){
+    let v=0;
+    ALL_LOC_IDS.forEach(id=>{ const d=DAILY_BY_LOC[id][i]; v += metric(d); });
+    days.push(v);
+  }
+  return days;
+}
+
+/* ---------- Recurrence pattern text helper ---------- */
+function recurrenceCount(locId){
+  const dow = new Date(YESTERDAY).getDay();
+  const days = DAILY_BY_LOC[locId];
+  let count=0, checked=0;
+  for(let i=NDAYS-1;i>=0 && checked<4;i--){
+    if(days[i].dow===dow){
+      checked++;
+      if(days[i].leak.total>1500) count++;
+    }
+  }
+  return {count, of:checked};
+}
+
+const WEEKDAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+
+/* ===================================================================
+   MARGINIQ APP — ICONS / STATE / SHARED COMPONENTS
+   =================================================================== */
+function ic(name,size){
+  size=size||16;
+  const P = {
+    grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    users:'<path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    card:'<rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+    percent:'<line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+    chat:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+    chevronleft:'<polyline points="15 18 9 12 15 6"/>',
+    chevrondown:'<polyline points="6 9 12 15 18 9"/>',
+    up:'<line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>',
+    down:'<line x1="7" y1="7" x2="17" y2="17"/><polyline points="17 7 17 17 7 17"/>',
+    warn:'<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+    spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>',
+    check:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+    send:'<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+    target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+    calendar:'<rect x="3" y="4" width="18" height="18" rx="2.5"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+    layers:'<polygon points="12 2 2 8 12 14 22 8 12 2"/><polyline points="2 14 12 20 22 14"/>',
+    tag:'<path d="M20.59 13.41 12 22l-9-9V4h9l8.59 9.41z"/><circle cx="7.5" cy="7.5" r="1.3"/>',
+  };
+  return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(P[name]||'')+'</svg>';
+}
+
+const NAV_ITEMS = [
+  {id:'overview', label:'Portfolio Overview', icon:'grid'},
+  {id:'providers', label:'Provider Scorecard', icon:'users'},
+  {id:'membership', label:'Membership Intelligence', icon:'card'},
+  {id:'labor', label:'Labor & Capacity', icon:'clock'},
+  {id:'discounts', label:'Discount Leakage', icon:'percent'},
+  {id:'ask', label:'Ask the Portfolio AI', icon:'chat'},
+];
+
+const STATE = {
+  view:'overview', locId:null,
+  range:'yesterday', customStart:isoDate(addDays(YESTERDAY,-13)), customEnd:isoDate(YESTERDAY),
+  companyId:'all', locationId:'all', providerId:'all', category:'all',
+  providerTypeFilter:'all', providerSort:{key:'revenue',dir:'desc'}, rankSort:{key:'impact',dir:'desc'},
+  chat:[], chatContext:{lastActionId:null, lastLocId:null, lastTopic:null, lastQuestion:null},
+};
+const RANGE_LABELS = {today:'Today',yesterday:'Yesterday',last7:'Last 7 Days',mtd:'MTD',qtd:'QTD',custom:'Custom'};
+
+function currentRangeIdx(){
+  if(STATE.range==='custom'){ return customRangeIdx(new Date(STATE.customStart+'T12:00:00'), new Date(STATE.customEnd+'T12:00:00')); }
+  return RANGE_DEFS[STATE.range]();
+}
+function currentLocIds(){
+  let ids = ALL_LOC_IDS.slice();
+  if(STATE.companyId!=='all') ids = ids.filter(id=>LOC_BY_ID[id].company===STATE.companyId);
+  if(STATE.locationId!=='all') ids = ids.filter(id=>id===STATE.locationId);
+  return ids;
+}
+function rangeSubLabel(){
+  const {start,end} = currentRangeIdx();
+  if(STATE.range==='today') return 'Live · '+fmtDate(TODAY)+' (in progress)';
+  if(start===end) return fmtDateFull(dayDate(start));
+  return fmtDate(dayDate(start))+' – '+fmtDate(dayDate(end))+', '+dayDate(end).getFullYear();
+}
+
+/* ---------- format helpers ---------- */
+function chip(value, opts){
+  opts=opts||{}; const good = opts.invert ? value<0 : value>0;
+  const cls = Math.abs(value)<0.05 ? 'flat' : (good?'up':'down');
+  const arrow = Math.abs(value)<0.05 ? '' : (value>0?'▲':'▼');
+  return '<span class="chip '+cls+'">'+arrow+' '+(opts.isPct? Math.abs(value).toFixed(1)+'%' : fmtFull(Math.abs(value)))+'</span>';
+}
+function svgSpark(data,w,h,color){
+  w=w||120;h=h||32;
+  if(!data||!data.length) return '';
+  const min=Math.min(...data), max=Math.max(...data);
+  const range=(max-min)||1;
+  const step=w/(data.length-1||1);
+  const pts=data.map((v,i)=>[i*step,h-((v-min)/range)*h*0.86-2]);
+  const path=pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const areaPath=path+' L'+w+','+h+' L0,'+h+' Z';
+  const gid='g'+Math.random().toString(36).slice(2,9);
+  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">'
+    +'<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+color+'" stop-opacity="0.35"/><stop offset="100%" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs>'
+    +'<path d="'+areaPath+'" fill="url(#'+gid+')" stroke="none"/>'
+    +'<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+    +'</svg>';
+}
+function statusPill(status){
+  const map = {critical:['🔴','Critical'],watch:['🟡','Watch'],healthy:['🟢','Healthy']};
+  const m = map[status];
+  return '<span class="status-pill '+status+'"><span class="dot '+status+'"></span>'+m[1]+'</span>';
+}
+
+/* ---------- KPI card ---------- */
+function kpiCard(opts){
+  // opts: label, value, spark(data), subLines:[{text,cls}], color
+  return '<div class="kpi-card">'
+    +'<div class="kpi-label">'+opts.label+'</div>'
+    +'<div class="kpi-value">'+opts.value+'</div>'
+    +'<div class="kpi-sub">'+(opts.subLines||[]).map(s=>'<div class="kpi-line">'+s+'</div>').join('')+'</div>'
+    +(opts.spark?'<div class="kpi-spark">'+svgSpark(opts.spark,110,34,opts.color||'#8b7cf6')+'</div>':'')
+    +'</div>';
+}
+
+/* ---------- Leakage / Opportunity breakdown component ---------- */
+const LEAK_LABELS = {labor:'Labor inefficiency', discount:'Discount leakage', membership:'Membership churn / failed renewals', cancellations:'Cancellations / no-shows', refunds:'Refunds / comps'};
+const OPP_LABELS = {capacity:'Unused provider capacity', upsell:'Below-target upsells', membershipConv:'Missed membership conversion', rebooking:'Below-target rebooking', retail:'Retail attachment opportunity'};
+
+function leakOppSection(locIds,start,end,category){
+  const p = aggregatePortfolio(locIds,start,end,category);
+  const leakRows = Object.keys(LEAK_LABELS).map(k=>({label:LEAK_LABELS[k],val:p.leak[k]})).sort((a,b)=>b.val-a.val);
+  const oppRows = Object.keys(OPP_LABELS).map(k=>({label:OPP_LABELS[k],val:p.opp[k]})).sort((a,b)=>b.val-a.val);
+  const maxLeak = Math.max(...leakRows.map(r=>r.val));
+  const maxOpp = Math.max(...oppRows.map(r=>r.val));
+  const barRows = (rows,max,cls)=>rows.map(r=>
+    '<div class="bar-row"><div class="bar-label">'+r.label+'</div><div class="bar-track"><div class="bar-fill '+cls+'" style="width:'+clamp(r.val/max*100,3,100)+'%"></div></div><div class="bar-val">'+fmtFull(r.val)+'</div></div>'
+  ).join('');
+  return '<div class="leak-grid">'
+    +'<div class="card card-pad"><div class="leak-col-head"><span class="leak-col-title leak">Modeled Leakage</span><span class="leak-col-total" style="color:var(--red)">'+fmtFull(p.leak.total)+'</span></div>'+barRows(leakRows,maxLeak,'leak')+'</div>'
+    +'<div class="card card-pad"><div class="leak-col-head"><span class="leak-col-title opp">Theoretical Opportunity</span><span class="leak-col-total" style="color:var(--green)">'+fmtFull(p.opp.total)+'</span></div>'+barRows(oppRows,maxOpp,'opp')+'</div>'
+    +'</div>';
+}
+
+/* ---------- Generic sortable table renderer ---------- */
+function renderSortableTable(containerEl, columns, rows, sortState, onSort, rowRenderer, opts){
+  opts=opts||{};
+  const thead = '<thead><tr>'+columns.map(c=>{
+    const sorted = sortState.key===c.key;
+    return '<th data-key="'+c.key+'" class="'+(sorted?'sorted':'')+' '+(c.num?'num':'')+'">'+c.label+(sorted?'<span class="sortarrow">'+(sortState.dir==='asc'?'▲':'▼')+'</span>':'')+'</th>';
+  }).join('')+'</tr></thead>';
+  const tbody = '<tbody>'+rows.map(rowRenderer).join('')+'</tbody>';
+  containerEl.innerHTML = '<div class="tbl-wrap"><table class="dtable">'+thead+tbody+'</table></div>';
+  containerEl.querySelectorAll('th').forEach(th=>{
+    th.addEventListener('click',()=>{
+      const key = th.dataset.key;
+      if(sortState.key===key) sortState.dir = sortState.dir==='asc'?'desc':'asc';
+      else { sortState.key=key; sortState.dir='desc'; }
+      onSort();
+    });
+  });
+}
+function sortRows(rows,key,dir,accessor){
+  const mult = dir==='asc'?1:-1;
+  return [...rows].sort((a,b)=>{
+    const av=accessor(a,key), bv=accessor(b,key);
+    if(typeof av==='string') return av.localeCompare(bv)*mult;
+    return (av-bv)*mult;
+  });
+}
+
+/* ---------- Dependency-free inline SVG trend chart (no Chart.js, no CDN, works fully offline) ---------- */
+// Renders a multi-series line chart straight into a container <div> using hand-built SVG.
+// Kept intentionally dependency-free per product requirement: the dashboard must render
+// completely offline when opened as a local file, with zero required external scripts.
+function trendChart(containerId, labels, series, opts){
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  try{
+    opts = opts||{};
+    const yFmt = opts.yFmt || fmtMoney;
+    const rect = container.getBoundingClientRect();
+    const W = Math.max(320, Math.round(rect.width) || 820);
+    const H = Math.max(160, Math.round(rect.height) || 240);
+    const padL = 54, padR = 14, padT = (series.length>1?30:14), padB = 24;
+    const plotW = W-padL-padR, plotH = H-padT-padB;
+
+    const allVals = series.flatMap(s=>s.data).filter(v=>typeof v==='number' && isFinite(v));
+    if(!allVals.length || !labels.length){
+      container.innerHTML = '<div class="chart-fallback">'+ic('warn',15)+'<div>No data available for this selection.</div></div>';
+      return;
+    }
+    let min = Math.min(...allVals), max = Math.max(...allVals);
+    if(min===max){ min -= 1; max += 1; }
+    const padPct = (max-min)*0.08;
+    min -= padPct; max += padPct;
+    const n = labels.length;
+    const xAt = i => padL + (n<=1 ? plotW/2 : (i/(n-1))*plotW);
+    const yAt = v => padT + plotH - ((v-min)/(max-min))*plotH;
+
+    const GRID_N = 4;
+    let gridLines = '';
+    for(let g=0; g<=GRID_N; g++){
+      const gy = padT + (g/GRID_N)*plotH;
+      const gv = max - (g/GRID_N)*(max-min);
+      gridLines += '<line x1="'+padL+'" y1="'+gy.toFixed(1)+'" x2="'+(padL+plotW)+'" y2="'+gy.toFixed(1)+'" stroke="#1a1f2b" stroke-width="1"/>';
+      gridLines += '<text x="'+(padL-8)+'" y="'+(gy+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="#5f6779" font-family="var(--font)">'+yFmt(gv)+'</text>';
+    }
+    const tickEvery = Math.max(1, Math.ceil(n/8));
+    let xLabels = '';
+    for(let i=0;i<n;i+=tickEvery){
+      xLabels += '<text x="'+xAt(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="#5f6779" font-family="var(--font)">'+labels[i]+'</text>';
+    }
+
+    let seriesSvg = '';
+    series.forEach(s=>{
+      const pts = s.data.map((v,i)=>[xAt(i), yAt(v)]);
+      const linePath = pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+      if(s.fill){
+        const areaPath = linePath+' L'+xAt(n-1).toFixed(1)+','+(padT+plotH)+' L'+xAt(0).toFixed(1)+','+(padT+plotH)+' Z';
+        seriesSvg += '<path d="'+areaPath+'" fill="'+s.color+'" fill-opacity="0.12" stroke="none"/>';
+      }
+      seriesSvg += '<path d="'+linePath+'" fill="none" stroke="'+s.color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '+(s.dashed?'stroke-dasharray="5,4"':'')+'/>';
+      if(n<=45){
+        pts.forEach((p,i)=>{
+          seriesSvg += '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="2.6" fill="'+s.color+'" stroke="'+/*bg*/'#0a0c12'+'" stroke-width="1"><title>'+s.label+' · '+labels[i]+': '+yFmt(s.data[i])+'</title></circle>';
+        });
+      }
+    });
+
+    const legend = series.length>1 ? '<div class="svg-chart-legend">'+series.map(s=>
+      '<span class="item"><span class="swatch" style="background:'+s.color+'"></span>'+s.label+'</span>'
+    ).join('')+'</div>' : '';
+
+    container.innerHTML = legend +
+      '<svg width="100%" height="'+(H-(series.length>1?28:0))+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Trend chart">'
+      + gridLines + xLabels + seriesSvg + '</svg>';
+  }catch(err){
+    console.error('[MarginIQ chart fallback]', containerId, err);
+    container.innerHTML = '<div class="chart-fallback">'+ic('warn',15)+'<div>This chart couldn\'t render, but the rest of the dashboard is unaffected.</div></div>';
+  }
+}
+
+/* ---------- Provider table component ---------- */
+const PROV_COLUMNS = [
+  {key:'name',label:'Provider'},{key:'type',label:'Type'},{key:'locId',label:'Location'},
+  {key:'clientsSeen',label:'Clients',num:true},{key:'revenue',label:'Revenue',num:true},
+  {key:'revenuePerClient',label:'Rev/Client',num:true},{key:'revenuePerHour',label:'Rev/Hour',num:true},
+  {key:'avgTicket',label:'Avg Ticket',num:true},{key:'newClients',label:'New',num:true},
+  {key:'returningPct',label:'Returning %',num:true},{key:'upsellPct',label:'Upsell %',num:true},
+  {key:'addOnRevenue',label:'Add-On Rev',num:true},{key:'retailAttachmentPct',label:'Retail %',num:true},
+  {key:'membershipOfferPct',label:'Memb Offer %',num:true},{key:'membershipConversionPct',label:'Memb Conv %',num:true},
+  {key:'rebookingPct',label:'Rebooking %',num:true},{key:'discountPct',label:'Discount %',num:true},
+  {key:'utilizationPct',label:'Utilization %',num:true},{key:'cancellationPct',label:'Cancel %',num:true},{key:'noShowPct',label:'No-Show %',num:true},
+];
+function providerRow(p){
+  const loc = LOC_BY_ID[p.locId];
+  return '<tr>'
+    +'<td><b>'+p.name+'</b></td>'
+    +'<td><span class="badge-type">'+p.type+'</span></td>'
+    +'<td>'+loc.name+'</td>'
+    +'<td class="num">'+p.clientsSeen+'</td>'
+    +'<td class="num">'+fmtFull(p.revenue)+'</td>'
+    +'<td class="num">'+fmtFull(p.revenuePerClient)+'</td>'
+    +'<td class="num">'+fmtFull(p.revenuePerHour)+'</td>'
+    +'<td class="num">'+fmtFull(p.avgTicket)+'</td>'
+    +'<td class="num">'+p.newClients+'</td>'
+    +'<td class="num">'+fmtPct(p.returningPct)+'</td>'
+    +'<td class="num" style="'+(p.upsellPct<15?'color:var(--red)':'')+'">'+fmtPct(p.upsellPct)+'</td>'
+    +'<td class="num">'+fmtFull(p.addOnRevenue)+'</td>'
+    +'<td class="num">'+fmtPct(p.retailAttachmentPct)+'</td>'
+    +'<td class="num">'+fmtPct(p.membershipOfferPct)+'</td>'
+    +'<td class="num">'+fmtPct(p.membershipConversionPct)+'</td>'
+    +'<td class="num">'+fmtPct(p.rebookingPct)+'</td>'
+    +'<td class="num">'+fmtPct(p.discountPct)+'</td>'
+    +'<td class="num">'+fmtPct(p.utilizationPct)+'</td>'
+    +'<td class="num">'+fmtPct(p.cancellationPct)+'</td>'
+    +'<td class="num">'+fmtPct(p.noShowPct)+'</td>'
+    +'</tr>';
+}
+function renderProviderTable(container, providers, sortState, onSort){
+  const rows = sortRows(providers, sortState.key, sortState.dir, (r,k)=>r[k]);
+  renderSortableTable(container, PROV_COLUMNS, rows, sortState, onSort, providerRow);
+}
+
+/* ---------- Membership funnel component ---------- */
+function membershipFunnel(agg){
+  const steps = [
+    ['Active Members', agg.activeMembers],
+    ['Renewals Due', agg.renewalsDue],
+    ['Renewed', agg.renewed],
+    ['Failed Payment', agg.failedPayments],
+    ['Cancelled', agg.cancelledMemberships],
+    ['Recovered', Math.round(agg.failedPayments*0.35)],
+  ];
+  return '<div class="funnel">'+steps.map((s,i)=>
+    (i>0?'<div class="funnel-arrow">→</div>':'')+
+    '<div class="funnel-step"><div class="funnel-num">'+s[1].toLocaleString()+'</div><div class="funnel-lbl">'+s[0]+'</div></div>'
+  ).join('')+'</div>';
+}
+function churnRiskTable(locIds){
+  let all = [];
+  locIds.forEach(id=>{
+    const c = MEMBERSHIP_CHURN_RISK[id];
+    c.members.forEach(m=>all.push({...m, locName:LOC_BY_ID[id].name}));
+  });
+  all.sort((a,b)=>b.mrr-a.mrr);
+  if(!all.length) return '<div class="tiny-note">No members flagged at elevated risk for this selection.</div>';
+  return '<div class="tbl-wrap"><table class="dtable"><thead><tr><th>Member</th><th>Location</th><th class="num">MRR</th><th class="num">Days Since Visit</th><th class="num">Renews In</th><th>Risk Factors</th></tr></thead><tbody>'
+    +all.map(m=>'<tr><td><b>'+m.name+'</b></td><td>'+m.locName+'</td><td class="num">'+fmtFull(m.mrr)+'</td><td class="num">'+m.daysSinceVisit+'d</td><td class="num">'+m.renewsInDays+'d</td><td style="white-space:normal;font-size:12px;color:var(--text-dim)">'+m.riskFactors.join(', ')+'</td></tr>').join('')
+    +'</tbody></table></div>';
+}
+
+/* ===================================================================
+   STORAGE — safe localStorage wrapper. Never throws; degrades to in-memory
+   (still fully functional this session, just won't survive a reload) if
+   localStorage is unavailable (some browsers restrict it on file:// origins).
+   =================================================================== */
+const MEMORY_STORE = {};
+function safeStorageGet(key, fallback){
+  try{
+    if(typeof localStorage==='undefined') return MEMORY_STORE[key]!==undefined ? MEMORY_STORE[key] : fallback;
+    const raw = localStorage.getItem(key);
+    return raw!==null ? JSON.parse(raw) : fallback;
+  }catch(err){ return MEMORY_STORE[key]!==undefined ? MEMORY_STORE[key] : fallback; }
+}
+function safeStorageSet(key, value){
+  MEMORY_STORE[key] = value;
+  try{
+    if(typeof localStorage==='undefined') return false;
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  }catch(err){ return false; }
+}
+
+/* ===================================================================
+   DECISION STORE — recommendation governance (Accept/Delegate/Modify/Reject/
+   Defer/Record Outcome), persisted across reloads. Keyed by a STABLE action
+   identity (locationId::leak|opp::category) — not array index or date range —
+   so a decision about "Dallas discounting" survives filter/date changes.
+   =================================================================== */
+const DECISIONS_KEY = 'marginiq_decisions_v1';
+let DECISIONS = safeStorageGet(DECISIONS_KEY, {});
+function saveDecisions(){ safeStorageSet(DECISIONS_KEY, DECISIONS); }
+function getDecision(actionId){ return DECISIONS[actionId] || null; }
+function setDecisionStatus(actionId, status, extra){
+  DECISIONS[actionId] = Object.assign({}, DECISIONS[actionId], {status, decidedAt:new Date().toISOString()}, extra||{});
+  saveDecisions();
+}
+function recordOutcome(actionId, estimatedAmount, actualAmount, note){
+  const variance = actualAmount-estimatedAmount;
+  const variancePct = estimatedAmount ? (variance/estimatedAmount*100) : 0;
+  DECISIONS[actionId] = Object.assign({}, DECISIONS[actionId], {
+    outcome:{estimatedAmount, actualAmount, variance, variancePct, note:note||'', recordedAt:new Date().toISOString()},
+  });
+  saveDecisions();
+}
+
+/* ===================================================================
+   CALIBRATION (learning loop) — persisted multipliers applied inside
+   aggregateLocation(). Starts neutral (1.0×) for every category. Changed
+   ONLY through the capped, multi-outcome-gated, explicit-approval flow
+   below — never automatically from a single recorded outcome.
+   =================================================================== */
+const CALIBRATION_KEY = 'marginiq_calibration_v1';
+(function loadCalibration(){
+  const saved = safeStorageGet(CALIBRATION_KEY, null);
+  if(saved){
+    CALIBRATION_CATEGORIES.forEach(c=>{
+      if(saved[c]){ CALIBRATION[c].multiplier = saved[c].multiplier; CALIBRATION[c].history = saved[c].history||[]; }
+    });
+  }
+})();
+function saveCalibration(){ safeStorageSet(CALIBRATION_KEY, CALIBRATION); }
+
+const CALIBRATION_MIN_OUTCOMES = 3;
+const CALIBRATION_CAP = 0.15; // ±15% max relative change per single approval
+
+function outcomesByCategory(){
+  const byCat = {}; CALIBRATION_CATEGORIES.forEach(c=>byCat[c]=[]);
+  Object.entries(DECISIONS).forEach(([actionId,d])=>{
+    if(!d || !d.outcome) return;
+    const cat = actionId.split('::')[2];
+    if(byCat[cat]) byCat[cat].push(Object.assign({actionId}, d.outcome));
+  });
+  return byCat;
+}
+// Requires >=3 comparable outcomes for the SAME category, with a consistent
+// directional variance, before proposing anything at all.
+function calibrationProposals(){
+  const byCat = outcomesByCategory();
+  const proposals = [];
+  CALIBRATION_CATEGORIES.forEach(cat=>{
+    const outcomes = byCat[cat];
+    if(outcomes.length < CALIBRATION_MIN_OUTCOMES) return;
+    const avgVariancePct = outcomes.reduce((a,o)=>a+o.variancePct,0)/outcomes.length;
+    const consistent = outcomes.every(o=> Math.sign(o.variancePct)===Math.sign(avgVariancePct) || Math.abs(o.variancePct)<5);
+    if(!consistent || Math.abs(avgVariancePct)<8) return;
+    const current = CALIBRATION[cat].multiplier;
+    const rawChange = clamp(avgVariancePct/100, -CALIBRATION_CAP, CALIBRATION_CAP);
+    const proposed = clamp(current*(1+rawChange), current*(1-CALIBRATION_CAP), current*(1+CALIBRATION_CAP));
+    proposals.push({category:cat, n:outcomes.length, avgVariancePct, current, proposed});
+  });
+  return proposals;
+}
+function approveCalibration(category){
+  const p = calibrationProposals().find(x=>x.category===category);
+  if(!p) return false;
+  CALIBRATION[category].history.push({at:new Date().toISOString(), action:'approved', from:p.current, to:p.proposed, basedOnOutcomes:p.n, avgVariancePct:p.avgVariancePct});
+  CALIBRATION[category].multiplier = p.proposed;
+  saveCalibration();
+  return true;
+}
+// Only reverts the immediately preceding approval (last history entry must be 'approved').
+// History is preserved either way — undo appends a 'reverted' entry, never deletes.
+function undoCalibration(category){
+  const hist = CALIBRATION[category].history;
+  const last = hist[hist.length-1];
+  if(!last || last.action!=='approved') return false;
+  hist.push({at:new Date().toISOString(), action:'reverted', from:CALIBRATION[category].multiplier, to:last.from, basedOnOutcomes:last.basedOnOutcomes, avgVariancePct:last.avgVariancePct});
+  CALIBRATION[category].multiplier = last.from;
+  saveCalibration();
+  return true;
+}
+
+/* ===================================================================
+   ACTION PRIORITY ENGINE — replaces hand-authored actions entirely.
+   Every location/category leakage or opportunity line item above a small
+   materiality floor becomes a candidate. Each candidate is scored on a
+   documented, weighted formula (impact, controllability, urgency, confidence,
+   recurrence, effort, local-resolvability, RDO leverage). The Top 5 shown to
+   the user is *always* recomputed from whatever is currently in scope —
+   change the date range, company, location, or category and the ranked list
+   changes because the underlying numbers changed, not because different text
+   was authored for that filter combination.
+   =================================================================== */
+const LEAK_META = {
+  labor:{label:'Review labor scheduling & overtime', controllability:0.80, effort:0.70, baseUrgency:0.55, localResolvable:0.85,
+    evidence:(a)=>'Labor ran '+fmtPct(a.laborPctActual)+' vs a '+fmtPct(a.laborPctExpected)+' expected rate over the selected period, with '+fmtFull(a.overtimeCost)+' in modeled overtime cost.',
+    altExplanation:'Could reflect temporary coverage for PTO or a training day rather than true overstaffing — confirm against the schedule before treating it as recurring.',
+    changeIf:'If the overtime ties to an approved coverage exception, this drops in priority.',
+    successMetric:'Labor % returns within 1.5 points of target for 3 consecutive comparable days.'},
+  discount:{label:'Audit discount transactions', controllability:0.85, effort:0.55, baseUrgency:0.55, localResolvable:0.85,
+    evidence:(a,loc)=>'Discounting averaged '+fmtPct(a.discountPctActual)+' of gross sales vs a '+fmtPct(loc.discountBase)+' documented baseline for this location.',
+    altExplanation:'Could reflect a legitimate corporate promotion or package-pricing period rather than discretionary overuse — verify against the approved campaign calendar.',
+    changeIf:'If the discount volume ties to an approved promotion, this is not controllable leakage.',
+    successMetric:'Discount % returns to within 1 point of the documented baseline for 3 consecutive comparable days.'},
+  membership:{label:'Launch at-risk membership outreach', controllability:0.60, effort:0.50, baseUrgency:0.55, localResolvable:0.75,
+    evidence:(a,loc,ctx)=> ctx&&ctx.highRisk ? ctx.highRisk+' membership'+(ctx.highRisk===1?'':'s')+' flagged high-risk, representing '+fmtFull(ctx.mrrAtRisk)+' in MRR.' : 'Modeled membership-related leakage of '+fmtFull(a.leak.membership)+' over the selected period.',
+    altExplanation:'Some flagged members may already be engaged through a channel this model can\'t see (e.g. a visit booked but not yet reflected).',
+    changeIf:'If outreach confirms members already have an upcoming visit, remove them from the at-risk list.',
+    successMetric:'Renewal rate for flagged members exceeds 70% within 14 days of outreach.'},
+  cancellations:{label:'Tighten cancellation / no-show policy', controllability:0.40, effort:0.60, baseUrgency:0.45, localResolvable:0.90,
+    evidence:(a)=>Math.round(a.cancellations)+' cancellations and '+Math.round(a.noShows)+' no-shows modeled over the selected period, worth roughly '+fmtFull(a.leak.cancellations)+'.',
+    altExplanation:'Cancellations are substantially client-driven; a deposit or reminder policy change may only recover part of this.',
+    changeIf:'If cancellations cluster around a single provider or day, this is a scheduling issue, not a policy issue.',
+    successMetric:'Late-cancellation + no-show rate drops 20% relative to the trailing baseline.'},
+  refunds:{label:'Review refunds and comps', controllability:0.50, effort:0.55, baseUrgency:0.35, localResolvable:0.85,
+    evidence:(a)=>fmtFull(a.refundsDollars)+' in modeled refunds/comps over the selected period.',
+    altExplanation:'Refunds may reflect legitimate service-recovery decisions rather than a systemic pricing or quality issue.',
+    changeIf:'If refunds tie to a single documented service issue, this is not a recurring pattern.',
+    successMetric:'Refund $ as a share of revenue returns to the trailing baseline.'},
+};
+const OPP_META = {
+  capacity:{label:'Fill open provider capacity', controllability:0.75, effort:0.70, baseUrgency:0.65, localResolvable:0.90,
+    evidence:(a,loc,ctx)=> ctx ? ctx.window+' shows '+ctx.unusedHours.toFixed(1)+' unused provider hours tomorrow.' : 'Modeled unused-capacity opportunity of '+fmtFull(a.opp.capacity)+' over the selected period.',
+    altExplanation:'Some open hours may be deliberately protected buffer time for walk-ins or add-ons, not true idle capacity.',
+    changeIf:'If the open block is intentional buffer time, this is not a real opportunity.',
+    successMetric:'Utilization in the flagged window rises to within 10 points of the location average.'},
+  upsell:{label:'Coach add-on / upsell conversion', controllability:0.70, effort:0.45, baseUrgency:0.45, localResolvable:0.80,
+    evidence:(a,loc)=>'Add-on conversion averaged '+fmtPct(a.addonRateActual,0)+' vs a '+loc.addonBase+'% documented baseline for this location.',
+    altExplanation:'Could reflect a temporary shift in client mix (more first-visit clients convert on add-ons less often) rather than a coaching gap.',
+    changeIf:'If new-client share is unusually high this period, part of the gap is expected, not a performance issue.',
+    successMetric:'Add-on conversion closes at least half the gap to baseline within 30 days.'},
+  membershipConv:{label:'Improve membership offer conversion', controllability:0.65, effort:0.50, baseUrgency:0.40, localResolvable:0.80,
+    evidence:(a)=>'Membership conversion averaged '+fmtPct(a.membershipConvPct,0)+' of eligible offers over the selected period.',
+    altExplanation:'Offer volume itself may be low this period, which looks like a conversion problem but is really a volume problem.',
+    changeIf:'If eligible-offer volume is unusually low this period, the conversion rate alone may be misleading.',
+    successMetric:'Membership conversion rate improves 3+ points over the next comparable period.'},
+  rebooking:{label:'Improve rebooking at checkout', controllability:0.70, effort:0.45, baseUrgency:0.40, localResolvable:0.85,
+    evidence:(a,loc)=>'Rebooking averaged '+fmtPct(a.rebookingPct,0)+' vs a '+loc.rebookBase+'% documented baseline.',
+    altExplanation:'Could reflect treatment mix (one-time services that don\'t require rebooking) rather than a checkout-process gap.',
+    changeIf:'If this period\'s service mix skews toward one-time treatments, a lower rebooking rate is expected.',
+    successMetric:'Rebooking rate closes at least half the gap to baseline within 30 days.'},
+  retail:{label:'Improve retail attachment', controllability:0.60, effort:0.40, baseUrgency:0.30, localResolvable:0.85,
+    evidence:(a)=>'Retail attachment averaged '+fmtPct(a.retailAttachPct,0)+' of eligible visits over the selected period.',
+    altExplanation:'Retail attachment is highly product-mix dependent; an out-of-stock or merchandising gap may explain part of this.',
+    changeIf:'If retail was out of stock during part of this period, that alone explains a meaningful share of the gap.',
+    successMetric:'Retail attachment rate improves 2+ points over the next comparable period.'},
+};
+function actionIdFor(locId,type,category){ return locId+'::'+type+'::'+category; }
+
+function computeActionCandidates(locIds, start, end, category, opts){
+  opts = opts||{};
+  category = category||'all';
+  const ndays = Math.max(1, end-start+1);
+  const candidates = [];
+  locIds.forEach(locId=>{
+    const loc = LOC_BY_ID[locId];
+    const a = aggregateLocation(locId,start,end,category);
+    const churn = MEMBERSHIP_CHURN_RISK[locId];
+    const forecast = CAPACITY_FORECAST[locId];
+    const rec = recurrenceCount(locId);
+    const recurrence = rec.of>0 ? rec.count/rec.of : 0;
+    const recurrenceLabel = rec.of>0 ? (rec.count+' of the last '+rec.of+' comparable days') : 'insufficient history';
+
+    Object.keys(LEAK_META).forEach(key=>{
+      const impact = a.leak[key];
+      if(!(impact>=120)) return;
+      const meta = LEAK_META[key];
+      let urgency = meta.baseUrgency;
+      if(key==='membership' && churn){ urgency = clamp(0.4+(churn.highRisk>0?0.35:0)+(churn.members.some(m=>m.renewsInDays<=5)?0.2:0),0,1); }
+      if(recurrence>0.4) urgency = clamp(urgency+0.1,0,1);
+      const confidence = clamp(0.5+Math.min(0.3,ndays*0.04)+(recurrence>=0.5?0.12:0)-(opts.partial?0.25:0),0.15,0.96);
+      candidates.push({
+        id:actionIdFor(locId,'leak',key), locId, loc, type:'leak', category:key,
+        title:meta.label, impact, controllability:meta.controllability, urgency, confidence, recurrence,
+        effort:meta.effort, localResolvable:meta.localResolvable,
+        evidence: meta.evidence(a,loc,key==='membership'?churn:null),
+        altExplanation:meta.altExplanation, changeIf:meta.changeIf, successMetric:meta.successMetric, recurrenceLabel,
+      });
+    });
+    Object.keys(OPP_META).forEach(key=>{
+      const impact = a.opp[key];
+      if(!(impact>=120)) return;
+      const meta = OPP_META[key];
+      let urgency = meta.baseUrgency;
+      if(key==='capacity' && forecast) urgency = clamp(urgency+0.2,0,1);
+      const confidence = clamp(0.5+Math.min(0.3,ndays*0.04)-(opts.partial?0.25:0),0.15,0.9);
+      candidates.push({
+        id:actionIdFor(locId,'opp',key), locId, loc, type:'opp', category:key,
+        title:meta.label, impact, controllability:meta.controllability, urgency, confidence, recurrence,
+        effort:meta.effort, localResolvable:meta.localResolvable,
+        evidence: meta.evidence(a,loc,key==='capacity'?forecast:null),
+        altExplanation:meta.altExplanation, changeIf:meta.changeIf, successMetric:meta.successMetric, recurrenceLabel,
+      });
+    });
+  });
+
+  if(!candidates.length) return [];
+  const maxImpact = Math.max(...candidates.map(c=>c.impact));
+
+  candidates.forEach(c=>{
+    const normImpact = maxImpact>0 ? c.impact/maxImpact : 0;
+    const sameCategoryLocs = candidates.filter(x=>x.type===c.type && x.category===c.category && x.impact>=150).length;
+    const systemic = sameCategoryLocs>=4;
+    if(systemic) c.localResolvable = Math.min(c.localResolvable,0.45);
+    c.rdoValue = clamp((systemic?0.55:0.2)+(normImpact*0.35)+(c.controllability<0.5?0.15:0),0,1);
+    c.systemic = systemic; c.systemicCount = sameCategoryLocs;
+
+    const weights = {impact:0.32, controllability:0.16, urgency:0.14, confidence:0.10, recurrence:0.10, effort:0.08, localResolvable:0.05, rdoValue:0.05};
+    c.score = Math.round(100*(
+      weights.impact*normImpact + weights.controllability*c.controllability + weights.urgency*c.urgency +
+      weights.confidence*c.confidence + weights.recurrence*c.recurrence + weights.effort*c.effort +
+      weights.localResolvable*c.localResolvable + weights.rdoValue*c.rdoValue
+    ));
+    c.scoreBreakdown = [
+      {label:'Impact (normalized to largest candidate)', weight:weights.impact, value:normImpact},
+      {label:'Controllability', weight:weights.controllability, value:c.controllability},
+      {label:'Urgency / cost of delay', weight:weights.urgency, value:c.urgency},
+      {label:'Confidence', weight:weights.confidence, value:c.confidence},
+      {label:'Recurrence', weight:weights.recurrence, value:c.recurrence},
+      {label:'Effort (ease of execution)', weight:weights.effort, value:c.effort},
+      {label:'Locally resolvable', weight:weights.localResolvable, value:c.localResolvable},
+      {label:'RDO leverage', weight:weights.rdoValue, value:c.rdoValue},
+    ];
+    c.rdoRole = (systemic || (c.score>=60 && c.localResolvable<0.55)) ? 'intervene'
+      : (c.score>=45 ? 'delegate' : (c.score>=25 ? 'monitor' : 'ignore'));
+    c.owner = c.localResolvable>=0.6 ? 'Location Manager' : 'RDO / Regional Director';
+    c.deadline = c.urgency>=0.7 ? 'Today' : (c.urgency>=0.5 ? 'This week' : 'This period');
+    c.confidenceDrivers = [
+      ndays+' day'+(ndays===1?'':'s')+' of modeled data in the selected range'+(opts.partial?' (partial/in-progress — confidence reduced)':''),
+      c.recurrence>=0.5 ? 'Consistent with a recurring pattern ('+c.recurrenceLabel+')' : 'Not yet established as a recurring pattern',
+      category!=='all' ? 'Filtered to '+category+' (category dollars modeled from provider mix, not per-transaction data)' : 'Portfolio-wide, all categories',
+    ];
+  });
+
+  return candidates.sort((a,b)=>b.score-a.score);
+}
+
+function topActions(locIds, start, end, category, n, opts){
+  n = n||5;
+  const all = computeActionCandidates(locIds,start,end,category,opts);
+  // Soft diversity cap (max 2 candidates per location) so five slots don't collapse into one
+  // location's issues when it dominates — still fully rank-ordered by score otherwise.
+  const perLoc = {}; const capped = [];
+  all.forEach(c=>{
+    perLoc[c.locId] = perLoc[c.locId]||0;
+    if(perLoc[c.locId]<2){ capped.push(c); perLoc[c.locId]++; }
+  });
+  return capped.slice(0,n);
+}
+
+/* ---------- AI Daily Brief: fully computed, never references a location by
+   hardcoded name — every mention comes from whichever candidate the current
+   filters and data place in that role. ---------- */
+function aiDailyBrief(locIds, start, end, category, opts){
+  opts = opts||{};
+  const candidates = computeActionCandidates(locIds,start,end,category,opts);
+  const paras = [];
+  if(!locIds.length){
+    paras.push('No locations are in scope for the current filter selection.');
+    return paras;
+  }
+  if(!candidates.length){
+    paras.push('No candidate issues cleared the materiality threshold for the current selection ('+locIds.length+' location'+(locIds.length===1?'':'s')+', '+rangeSubLabel()+(category&&category!=='all'?', '+category:'')+'). This can happen with a narrow filter — try widening the date range, company, location, or category.');
+    return paras;
+  }
+
+  const leakCandidates = candidates.filter(c=>c.type==='leak');
+  if(leakCandidates.length){
+    const top = leakCandidates[0];
+    paras.push('<b class="loc-tag">'+top.loc.name+'</b> carries the largest modeled leakage in the current selection: <span class="money">'+fmtFull(top.impact)+'</span> from '+top.title.toLowerCase()+'. '+top.evidence+(top.recurrence>=0.5?' This has shown up on '+top.recurrenceLabel+', consistent with a recurring pattern rather than a one-off.':' Based on the trailing history, this looks like a one-period anomaly rather than an established pattern.'));
+  }
+
+  let riskLoc=null, riskVal=-1, riskChurn=null;
+  locIds.forEach(id=>{ const c=MEMBERSHIP_CHURN_RISK[id]; if(c.mrrAtRisk>riskVal){ riskVal=c.mrrAtRisk; riskLoc=id; riskChurn=c; } });
+  if(riskLoc && riskVal>0){
+    const loc = LOC_BY_ID[riskLoc];
+    const soonest = riskChurn.members.length ? Math.min(...riskChurn.members.map(m=>m.renewsInDays)) : null;
+    paras.push('The largest preventable near-term risk is at <b class="loc-tag">'+loc.name+'</b>: <b>'+riskChurn.highRisk+' membership'+(riskChurn.highRisk===1?'':'s')+'</b> flagged high-risk, representing <span class="money">'+fmtFull(riskVal)+'</span> in MRR'+(soonest!==null?', with the nearest renewal in '+soonest+' day'+(soonest===1?'':'s'):'')+'.');
+  }
+
+  const oppCandidates = candidates.filter(c=>c.type==='opp');
+  if(oppCandidates.length){
+    const top = oppCandidates[0];
+    paras.push('The largest unrealized opportunity is <b class="loc-tag">'+top.loc.name+'</b>\'s '+top.title.toLowerCase()+', worth an estimated <span class="money">'+fmtFull(top.impact)+'</span> — theoretical, not yet lost or recovered. '+top.evidence);
+  }
+
+  const recurring = candidates.filter(c=>c.recurrence>=0.5).sort((a,b)=>b.impact-a.impact);
+  if(recurring.length){
+    const top = recurring[0];
+    paras.push('The most persistent recurring pattern is <b class="loc-tag">'+top.loc.name+'</b>\'s '+top.title.toLowerCase()+', observed on '+top.recurrenceLabel+' — worth escalating beyond a one-time fix.');
+  } else {
+    paras.push('No strongly recurring pattern (an issue repeating on 2+ of the last 4 comparable days) was detected in the current selection.');
+  }
+
+  const rdoCandidates = candidates.filter(c=>c.rdoRole==='intervene').sort((a,b)=>(b.rdoValue*b.impact)-(a.rdoValue*a.impact));
+  if(rdoCandidates.length){
+    const top = rdoCandidates[0];
+    paras.push('The highest-value use of direct RDO involvement right now is <b class="loc-tag">'+top.loc.name+'</b>\'s '+top.title.toLowerCase()+' — <span class="money">'+fmtFull(top.impact)+'</span> at stake'+(top.systemic?', and the pattern shows up broadly enough across the portfolio ('+top.systemicCount+' locations) that it likely needs a policy-level decision rather than a single-location fix.':', where portfolio-level visibility materially increases the odds of it getting fixed today.'));
+  }
+
+  const perfRows = locIds.map(id=>({id,name:LOC_BY_ID[id].name,agg:aggregateLocation(id,start,end,category)}))
+    .filter(r=>r.agg.expectedRevenue>0).sort((a,b)=>b.agg.variancePct-a.agg.variancePct);
+  if(perfRows.length){
+    const best = perfRows[0];
+    paras.push('<b class="loc-tag">'+best.name+'</b> is the strongest performer in the current selection — revenue landed '+(best.agg.variancePct>=0?'+':'')+best.agg.variancePct.toFixed(1)+'% vs. expected, with modeled leakage of only '+fmtFull(best.agg.leak.total)+'. Worth understanding what\'s working there before assuming every location needs the same fix.');
+  }
+
+  const p = aggregatePortfolio(locIds,start,end,category);
+  paras.push('Across '+locIds.length+' location'+(locIds.length===1?'':'s')+', '+rangeSubLabel()+(category&&category!=='all'?' · '+category:'')+': <span class="money">'+fmtFull(p.leak.total)+'</span> in modeled leakage against <span class="money">'+fmtFull(p.opp.total)+'</span> of theoretical opportunity — tracked separately, never summed together. These are modeled estimates from synthetic data, not confirmed transactions.');
+
+  return paras;
+}
+
+/* ---------- Action card rendering + governance controls ---------- */
+let ACTION_REGISTRY = {};
+function fmtScorePct(v){ return Math.round(v*100)+'%'; }
+function scoreCalcHtml(c){
+  const rows = c.scoreBreakdown.map(b=>b.label+' — '+Math.round(b.weight*100)+'% weight × '+fmtScorePct(b.value)+' = '+(b.weight*b.value*100).toFixed(1)+' pts').join('<br>');
+  return 'Priority Score = round(100 × Σ weight × value):<br>'+rows+'<br><b>Total: '+c.score+' / 100</b>';
+}
+function decisionAreaHtml(c){
+  const d = getDecision(c.id);
+  let statusHtml = '';
+  if(d && d.status){
+    const label = {accepted:'✓ Accepted',delegated:'→ Delegated',modified:'✎ Modified',rejected:'✕ Rejected',deferred:'⏸ Deferred'}[d.status]||d.status;
+    statusHtml = '<span class="decision-status '+d.status+'">'+label+'</span><span class="decision-meta">'+(d.decidedAt?new Date(d.decidedAt).toLocaleDateString():'')+'</span>';
+  }
+  let outcomeHtml = '';
+  if(d && d.outcome){
+    const o = d.outcome;
+    outcomeHtml = '<div class="outcome-result">Outcome recorded: <b>'+fmtFull(o.actualAmount)+'</b> actual vs <b>'+fmtFull(o.estimatedAmount)+'</b> estimated ('+(o.variancePct>=0?'+':'')+o.variancePct.toFixed(0)+'%)'+(o.note?' — "'+String(o.note).replace(/</g,'&lt;')+'"':'')+'</div>';
+  }
+  return '<button class="decision-btn '+(d&&d.status==='accepted'?'active':'')+'" onclick="decideAction(\''+c.id+'\',\'accepted\')">Accept</button>'
+    +'<button class="decision-btn '+(d&&d.status==='delegated'?'active':'')+'" onclick="decideAction(\''+c.id+'\',\'delegated\')">Delegate</button>'
+    +'<button class="decision-btn" onclick="toggleForm(\'modify-'+c.id+'\')">Modify</button>'
+    +'<button class="decision-btn '+(d&&d.status==='rejected'?'active':'')+'" onclick="decideAction(\''+c.id+'\',\'rejected\')">Reject</button>'
+    +'<button class="decision-btn '+(d&&d.status==='deferred'?'active':'')+'" onclick="decideAction(\''+c.id+'\',\'deferred\')">Defer</button>'
+    +'<button class="decision-btn" onclick="toggleForm(\'outcome-'+c.id+'\')">Record Outcome</button>'
+    +statusHtml
+    +'<div id="form-modify-'+c.id+'" class="inline-form" style="display:none">'
+      +'<label>Modified recommendation</label>'
+      +'<textarea id="input-modify-'+c.id+'">'+((d&&d.modifiedText)||(c.title+' at '+c.loc.name+'.'))+'</textarea>'
+      +'<div class="row-actions"><button class="decision-btn" onclick="saveModify(\''+c.id+'\')">Save</button><button class="decision-btn" onclick="toggleForm(\'modify-'+c.id+'\')">Cancel</button></div>'
+    +'</div>'
+    +'<div id="form-outcome-'+c.id+'" class="inline-form" style="display:none">'
+      +'<label>Actual amount recovered ($)</label>'
+      +'<input type="number" id="input-outcome-amt-'+c.id+'" placeholder="'+Math.round(c.impact)+'">'
+      +'<label>Note (optional)</label>'
+      +'<input type="text" id="input-outcome-note-'+c.id+'" placeholder="What actually happened">'
+      +'<div class="row-actions"><button class="decision-btn" onclick="saveOutcome(\''+c.id+'\', '+c.impact+')">Save Outcome</button><button class="decision-btn" onclick="toggleForm(\'outcome-'+c.id+'\')">Cancel</button></div>'
+    +'</div>'
+    +outcomeHtml;
+}
+function renderActionCard(c, rank){
+  const recoverableLabel = c.type==='leak' ? 'Estimated recoverable amount' : 'Estimated capturable amount';
+  const d = getDecision(c.id);
+  const recText = (d&&d.status==='modified'&&d.modifiedText) ? d.modifiedText : (c.title+' at '+c.loc.name+'.');
+  return '<div class="action-card" id="card-'+c.id+'">'
+    +'<div class="action-rank">'+rank+'</div>'
+    +'<div class="action-body">'
+    +'<div class="action-top"><div class="action-title"><a class="loc" href="#/location/'+c.locId+'" style="color:var(--accent-2)">'+c.loc.name+'</a> — '+c.title+'</div>'
+    +'<div style="display:flex;align-items:center;gap:10px"><span class="action-score">Score '+c.score+'</span><div class="action-impact">'+fmtFull(c.impact)+'</div></div></div>'
+    +'<div class="action-desc">'+recoverableLabel+': <b class="hl">'+fmtFull(c.impact)+'</b>. '+c.evidence+'</div>'
+    +'<div class="action-rec"><b>Recommendation:</b> <span id="rectext-'+c.id+'">'+recText+'</span></div>'
+    +'<div class="action-tags"><span class="role-pill '+c.rdoRole+'">'+c.rdoRole+'</span><span class="tagpill">'+c.owner+'</span><span class="tagpill">Due: '+c.deadline+'</span><span class="tagpill">Confidence '+fmtScorePct(c.confidence)+'</span></div>'
+    +'<div class="gov-toggle" onclick="toggleGov(\''+c.id+'\')">'+ic('chevrondown',12)+' <span id="gov-label-'+c.id+'">Show reasoning, evidence &amp; governance</span></div>'
+    +'<div class="gov-detail" id="gov-'+c.id+'" style="display:none">'
+      +'<div class="gov-row"><div class="l">Why</div><div class="v">'+c.evidence+'</div></div>'
+      +'<div class="gov-row"><div class="l">Confidence drivers</div><div class="v">'+c.confidenceDrivers.map(x=>'• '+x).join('<br>')+'</div></div>'
+      +'<div class="gov-row"><div class="l">Strongest alternative</div><div class="v">'+c.altExplanation+'</div></div>'
+      +'<div class="gov-row"><div class="l">What would change this</div><div class="v">'+c.changeIf+'</div></div>'
+      +'<div class="gov-row"><div class="l">Success metric</div><div class="v">'+c.successMetric+'</div></div>'
+      +'<div class="gov-row"><div class="l">Show the calculation</div><div class="v" style="font-family:var(--mono);font-size:11px;line-height:1.7">'+scoreCalcHtml(c)+'</div></div>'
+    +'</div>'
+    +'<div class="decision-row" id="decision-area-'+c.id+'">'+decisionAreaHtml(c)+'</div>'
+    +'</div></div>';
+}
+window.toggleGov = function(id){
+  const el = document.getElementById('gov-'+id), label = document.getElementById('gov-label-'+id);
+  if(!el) return;
+  const show = el.style.display==='none';
+  el.style.display = show?'block':'none';
+  if(label) label.textContent = show?'Hide reasoning, evidence & governance':'Show reasoning, evidence & governance';
+};
+window.toggleForm = function(key){
+  const el = document.getElementById('form-'+key);
+  if(!el) return;
+  el.style.display = el.style.display==='none' ? 'flex' : 'none';
+};
+window.decideAction = function(actionId, status){
+  setDecisionStatus(actionId, status);
+  refreshActionCard(actionId);
+};
+window.saveModify = function(actionId){
+  const input = document.getElementById('input-modify-'+actionId);
+  setDecisionStatus(actionId, 'modified', {modifiedText: input?input.value:''});
+  refreshActionCard(actionId);
+  toggleForm('modify-'+actionId);
+};
+window.saveOutcome = function(actionId, estimatedAmount){
+  const amtEl = document.getElementById('input-outcome-amt-'+actionId);
+  const noteEl = document.getElementById('input-outcome-note-'+actionId);
+  const amt = parseFloat(amtEl?amtEl.value:'');
+  if(isNaN(amt)){ if(amtEl) amtEl.focus(); return; }
+  recordOutcome(actionId, estimatedAmount, amt, noteEl?noteEl.value:'');
+  refreshActionCard(actionId);
+  toggleForm('outcome-'+actionId);
+};
+function refreshActionCard(actionId){
+  const c = ACTION_REGISTRY[actionId];
+  if(!c) return;
+  const area = document.getElementById('decision-area-'+actionId);
+  if(area) area.innerHTML = decisionAreaHtml(c);
+  const rectext = document.getElementById('rectext-'+actionId);
+  const d = getDecision(actionId);
+  if(rectext && d && d.status==='modified' && d.modifiedText) rectext.textContent = d.modifiedText;
+}
+function actionsSection(locIds, start, end, category, opts){
+  const actions = topActions(locIds,start,end,category,5,opts);
+  ACTION_REGISTRY = {};
+  actions.forEach(c=>{ ACTION_REGISTRY[c.id]=c; });
+  if(!actions.length) return '<div class="tiny-note">No candidate actions cleared the materiality threshold for this selection.</div>';
+  return '<div class="action-list">'+actions.map((c,i)=>renderActionCard(c,i+1)).join('')+'</div>';
+}
+
+/* ===================================================================
+   LOCATION RANKING TABLE
+   =================================================================== */
+const RANK_COLUMNS = [
+  {key:'rank',label:'#',num:true},{key:'name',label:'Location'},{key:'company',label:'Operating Co.'},
+  {key:'actualRevenue',label:'Net Revenue',num:true},{key:'expectedRevenue',label:'Expected Revenue',num:true},
+  {key:'varDollar',label:'Variance $',num:true},{key:'varPct',label:'Variance %',num:true},
+  {key:'leakTotal',label:'Modeled Leakage',num:true},{key:'oppTotal',label:'Theoretical Opportunity',num:true},
+  {key:'laborPctActual',label:'Labor %',num:true},{key:'utilizationPct',label:'Utilization %',num:true},
+  {key:'renewalPct',label:'Membership Renewal %',num:true},{key:'addonRateActual',label:'Upsell %',num:true},
+  {key:'status',label:'Status'},
+];
+function buildRankingRows(locIds,start,end,category){
+  return locIds.map(id=>{
+    const agg = aggregateLocation(id,start,end,category);
+    const loc = LOC_BY_ID[id];
+    const renewalPct = agg.renewalsDue>0 ? agg.renewed/agg.renewalsDue*100 : 96;
+    return {
+      id, name:loc.name, company:COMPANY_BY_ID[loc.company].name, state:loc.state,
+      actualRevenue:agg.actualRevenue, expectedRevenue:agg.expectedRevenue,
+      varDollar:agg.variance, varPct:agg.variancePct,
+      leakTotal:agg.leak.total, oppTotal:agg.opp.total,
+      laborPctActual:agg.laborPctActual, utilizationPct:agg.utilizationPct,
+      renewalPct, addonRateActual:agg.addonRateActual,
+      status: statusForImpact(agg.leak.total/Math.max(1,(end-start+1)))+ (end>start? '' : ''), // recompute per-day-normalized for multi-day ranges below
+    };
+  });
+}
+function rankingStatus(row,ndays){
+  const perDay = row.leakTotal/Math.max(1,ndays);
+  return statusForImpact(perDay);
+}
+function rankRow(r,idx,ndays){
+  const st = rankingStatus(r,ndays);
+  return '<tr class="clickable" onclick="navigate(\'location/'+r.id+'\')">'
+    +'<td class="num">'+(idx+1)+'</td>'
+    +'<td><b>'+r.name+'</b> <span style="color:var(--text-faint);font-weight:400">'+r.state+'</span></td>'
+    +'<td style="color:var(--text-dim)">'+r.company+'</td>'
+    +'<td class="num">'+fmtFull(r.actualRevenue)+'</td>'
+    +'<td class="num" style="color:var(--text-dim)">'+fmtFull(r.expectedRevenue)+'</td>'
+    +'<td class="num" style="color:'+(r.varDollar<0?'var(--red)':'var(--green)')+'">'+fmtFull(r.varDollar)+'</td>'
+    +'<td class="num" style="color:'+(r.varPct<0?'var(--red)':'var(--green)')+'">'+(r.varPct>0?'+':'')+r.varPct.toFixed(1)+'%</td>'
+    +'<td class="num" style="color:var(--red)">'+fmtFull(r.leakTotal)+'</td>'
+    +'<td class="num" style="color:var(--green)">'+fmtFull(r.oppTotal)+'</td>'
+    +'<td class="num">'+fmtPct(r.laborPctActual)+'</td>'
+    +'<td class="num">'+fmtPct(r.utilizationPct,0)+'</td>'
+    +'<td class="num">'+fmtPct(r.renewalPct,0)+'</td>'
+    +'<td class="num">'+fmtPct(r.addonRateActual,0)+'</td>'
+    +'<td>'+statusPill(st)+'</td>'
+    +'</tr>';
+}
+function renderRankingTable(container, locIds, start, end, sortState, onSort, category){
+  const ndays = end-start+1;
+  let rows = buildRankingRows(locIds,start,end,category);
+  const accessor = (r,k)=> k==='status' ? rankingStatus(r,ndays) : r[k];
+  rows = sortRows(rows, sortState.key, sortState.dir, accessor);
+  const thead = '<thead><tr>'+RANK_COLUMNS.map(c=>{
+    const sorted = sortState.key===c.key;
+    return '<th data-key="'+c.key+'" class="'+(sorted?'sorted':'')+' '+(c.num?'num':'')+'">'+c.label+(sorted?'<span class="sortarrow">'+(sortState.dir==='asc'?'▲':'▼')+'</span>':'')+'</th>';
+  }).join('')+'</tr></thead>';
+  const tbody = '<tbody>'+rows.map((r,i)=>rankRow(r,i,ndays)).join('')+'</tbody>';
+  container.innerHTML = '<div class="tbl-wrap"><table class="dtable">'+thead+tbody+'</table></div>';
+  container.querySelectorAll('th').forEach(th=>{
+    th.addEventListener('click',()=>{
+      const key = th.dataset.key;
+      if(sortState.key===key) sortState.dir = sortState.dir==='asc'?'desc':'asc';
+      else { sortState.key=key; sortState.dir = key==='name'?'asc':'desc'; }
+      onSort();
+    });
+  });
+}
+window.navigate = function(hash){ location.hash = '#/'+hash; };
+
+/* ===================================================================
+   VIEW: OVERVIEW
+   =================================================================== */
+function viewOverview(){
+  const range = currentRangeIdx();
+  const {start,end} = range;
+  const opts = {partial: !!range.partial};
+  const category = STATE.category;
+  const locIds = currentLocIds();
+  const prior = priorPeriod(start,end);
+  const p = aggregatePortfolio(locIds,start,end,category);
+  const pr = aggregatePortfolio(locIds,Math.max(0,prior.start),Math.max(0,prior.end),category);
+  const mrrAtRisk = locIds.reduce((a,id)=>a+MEMBERSHIP_CHURN_RISK[id].mrrAtRisk,0);
+  const catMult = id=>categoryMultiplier(id,category);
+  const revSpark = portfolioSpark(30, d=>d.actualRevenue).filter((_,i,arr)=>true);
+
+  const html = `
+    <div class="page-title">Portfolio Overview</div>
+    <div class="page-sub">${locIds.length} of 20 locations · ${rangeSubLabel()}${category&&category!=='all'?' · '+category:''}</div>
+    <div class="data-caption">${ic('warn',13)}<span>Synthetic dataset modeled through ${YESTERDAY.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. All figures below are modeled, not confirmed Empower operating data.</span></div>
+
+    <div class="kpi-grid" style="margin-top:6px">
+      ${kpiCard({label:'Net Revenue', value:fmtFull(p.actualRevenue), color:'#8b7cf6', spark:revSpark,
+        subLines:[chip(p.variance,{})+' vs expected', chip(p.actualRevenue-pr.actualRevenue,{})+' vs prior period']})}
+      ${kpiCard({label:'Modeled Controllable Margin Leakage', value:fmtFull(p.leak.total), color:'#f4574f', spark:portfolioSpark(30,d=>d.leak.total),
+        subLines:['<span style="color:var(--text-dim)">Overtime, discounts, refunds, churn, cancels</span>', chip(p.leak.total-pr.leak.total,{invert:true})+' vs prior period']})}
+      ${kpiCard({label:'Theoretical Opportunity', value:fmtFull(p.opp.total), color:'#22d3b8', spark:portfolioSpark(30,d=>d.opp.total),
+        subLines:['<span style="color:var(--text-dim)">Capacity, upsell, conversion, rebooking — unrealized, not lost</span>', chip(p.opp.total-pr.opp.total,{})+' vs prior period']})}
+      ${kpiCard({label:'Labor %', value:fmtPct(p.laborPctActual), color:'#f5a524',
+        subLines:['Target '+fmtPct(p.laborPctExpected), chip(p.laborPctActual-p.laborPctExpected,{invert:true,isPct:true})+' vs target']})}
+      ${kpiCard({label:'Provider Utilization', value:fmtPct(p.utilizationPct,0), color:'#8b7cf6',
+        subLines:['<span style="color:var(--text-dim)">Booked ÷ available hours</span>', chip(p.utilizationPct-pr.utilizationPct,{isPct:true})+' vs prior period']})}
+      ${kpiCard({label:'Membership MRR', value:fmtFull(p.mrr), color:'#22d3b8',
+        subLines:['<span style="color:var(--red);font-weight:600">'+fmtFull(mrrAtRisk)+'</span> at risk', chip(p.mrr-pr.mrr,{})+' vs prior period']})}
+    </div>
+
+    <div class="section-head"><div><div class="section-title">What You Need to Know Today <span class="tag">AI Daily Brief</span></div><div class="section-desc">Detect → Diagnose → Explain → Prioritize → Recommend · fully recomputed from the filters above</div></div></div>
+    <div class="brief-card">
+      <div class="brief-head"><span class="brief-badge">${ic('spark',12)} MarginIQ AI</span><span class="brief-time">Recomputed live from ${locIds.length} location${locIds.length===1?'':'s'} · ${rangeSubLabel()}</span></div>
+      <div class="brief-body">${aiDailyBrief(locIds,start,end,category,opts).map(pp=>'<p>'+pp+'</p>').join('')}</div>
+    </div>
+
+    <div class="section-head"><div><div class="section-title">Today's Top 5 Actions</div><div class="section-desc">Recomputed from current filters — ranked by a weighted Action Priority Score (impact, controllability, urgency, confidence, recurrence, effort, ownership). Accept/Delegate/Modify/Reject/Defer decisions and recorded outcomes below are saved only in this browser — they are not synced to a server or visible to other users.</div></div></div>
+    ${actionsSection(locIds,start,end,category,opts)}
+
+    <div class="section-head"><div><div class="section-title">Where Margin Leaked</div><div class="section-desc">Modeled leakage is money the model estimates was already lost. Theoretical opportunity is unrealized upside — the two are never added together.</div></div></div>
+    ${leakOppSection(locIds,start,end,category)}
+
+    <div class="section-head"><div><div class="section-title">Location Attention Ranking</div><div class="section-desc">All ${locIds.length} locations ranked by controllable margin impact — click any row to drill in</div></div></div>
+    <div id="rank-table"></div>
+
+    <div class="section-head"><div><div class="section-title">Portfolio Revenue Trend</div><div class="section-desc">Actual vs. expected, last 30 days</div></div></div>
+    <div class="card card-pad"><div style="height:260px" id="chart-overview-trend" class="svg-chart-holder"></div></div>
+  `;
+  document.getElementById('content').innerHTML = html;
+
+  const rankState = STATE.rankSort;
+  const rankContainer = document.getElementById('rank-table');
+  const doRank = ()=> renderRankingTable(rankContainer, locIds, start, end, rankState, doRank, category);
+  doRank();
+
+  // Chart initialization is optional and non-blocking: the KPI cards, AI brief, actions,
+  // leakage breakdown and ranking table above are already fully rendered at this point.
+  try{
+    const labels = []; const actualS=[]; const expS=[];
+    for(let i=NDAYS-30;i<NDAYS;i++){
+      labels.push(fmtDate(dayDate(i)));
+      let a=0,e=0; locIds.forEach(id=>{ const m=catMult(id); a+=DAILY_BY_LOC[id][i].actualRevenue*m; e+=DAILY_BY_LOC[id][i].expectedRevenue*m; });
+      actualS.push(a); expS.push(e);
+    }
+    trendChart('chart-overview-trend', labels, [
+      {label:'Actual', data:actualS, color:'#8b7cf6', fill:true},
+      {label:'Expected', data:expS, color:'#5f6779', dashed:true},
+    ]);
+  }catch(err){
+    console.error('[MarginIQ] overview trend chart failed to build:', err);
+    const el = document.getElementById('chart-overview-trend');
+    if(el) el.innerHTML = '<div class="chart-fallback">'+ic('warn',15)+'<div>This chart couldn\'t render, but the rest of the dashboard is unaffected.</div></div>';
+  }
+}
+
+/* ===================================================================
+   VIEW: LOCATION DETAIL
+   =================================================================== */
+function viewLocationDetail(id){
+  const loc = LOC_BY_ID[id];
+  if(!loc){ document.getElementById('content').innerHTML = '<div class="page-title">Location not found</div>'; return; }
+  const range = currentRangeIdx();
+  const {start,end} = range;
+  const category = STATE.category;
+  const y = DAILY_BY_LOC[id][NDAYS-1];
+  const yAgg = aggregateLocation(id,NDAYS-1,NDAYS-1,category);
+  const agg = aggregateLocation(id,start,end,category);
+  const rec = recurrenceCount(id);
+  const wd = WEEKDAY_NAMES[YESTERDAY.getDay()];
+
+  // variance attribution (most recent day, category-scaled)
+  const attr = [
+    {label:'Cancellations / no-shows', val:-yAgg.leak.cancellations},
+    {label:'Pricing / discount variance', val:-yAgg.leak.discount},
+    {label:'Lower add-on conversion', val:-yAgg.opp.upsell*0.32},
+    {label:'Provider utilization', val:-yAgg.opp.capacity*0.3},
+  ];
+  const maxAbs = Math.max(...attr.map(a=>Math.abs(a.val)),1);
+
+  const providers = PROVIDERS_BY_LOC[id].map(p=>PROVIDER_PERF[p.id]).filter(p=>category==='all'||!CATEGORY_TO_TYPE[category]||p.type===CATEGORY_TO_TYPE[category]);
+  const churn = MEMBERSHIP_CHURN_RISK[id];
+  const forecast = CAPACITY_FORECAST[id];
+  const forecastOppDollars = forecast.oppDollars*categoryMultiplier(id,category);
+  const discBreak = discountBreakdownFor(id,start,end,category).sort((a,b)=>b.amount-a.amount);
+  const maxDisc = Math.max(...discBreak.map(d=>d.amount));
+
+  const topStatus = statusForImpact(y.leak.total);
+  const locActions = topActions([id], start, end, category, 3, {partial: !!range.partial});
+  ACTION_REGISTRY = Object.assign(ACTION_REGISTRY||{}, Object.fromEntries(locActions.map(c=>[c.id,c])));
+
+  const html = `
+    <a class="back-link" href="#/overview">${ic('chevronleft',14)} Back to Portfolio Overview</a>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div>
+        <div class="page-title">${loc.name}, ${loc.state} ${statusPill(topStatus)}</div>
+        <div class="page-sub">${COMPANY_BY_ID[loc.company].name} · ${loc.tier[0].toUpperCase()+loc.tier.slice(1)} tier · ${rangeSubLabel()}${category&&category!=='all'?' · '+category:''}</div>
+      </div>
+    </div>
+    <div class="data-caption">${ic('warn',13)}<span>Synthetic dataset modeled through ${YESTERDAY.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Not Empower operating data.</span></div>
+
+    <div class="section-head"><div class="section-title">Most Recent Day's Performance</div></div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(6,1fr)">
+      ${kpiCard({label:'Revenue', value:fmtFull(yAgg.actualRevenue), spark:sparkSeries(id,30), color:'#8b7cf6', subLines:[chip(yAgg.variance,{})+' vs expected']})}
+      ${kpiCard({label:'Expected Revenue', value:fmtFull(yAgg.expectedRevenue), subLines:['<span style="color:var(--text-dim)">Model-estimated</span>']})}
+      ${kpiCard({label:'Modeled Leakage', value:fmtFull(yAgg.leak.total), color:'#f4574f', subLines:['<span style="color:var(--text-dim)">5 categories</span>']})}
+      ${kpiCard({label:'Theoretical Opportunity', value:fmtFull(yAgg.opp.total), color:'#22d3b8', subLines:['<span style="color:var(--text-dim)">Unrealized upside</span>']})}
+      ${kpiCard({label:'Labor %', value:fmtPct(yAgg.laborPctActual), color:'#f5a524', subLines:['Target '+fmtPct(yAgg.laborPctExpected)]})}
+      ${kpiCard({label:'Utilization', value:fmtPct(yAgg.utilizationPct,0), subLines:['<span style="color:var(--text-dim)">Booked ÷ available</span>']})}
+    </div>
+
+    <div class="section-head"><div class="section-title">Why This Location ${yAgg.variance<0?'Missed':'Beat'} Target</div></div>
+    <div class="two-col-page">
+      <div class="card card-pad">
+        <p style="font-size:13.4px;line-height:1.7;color:#dfe2ea">
+          ${loc.name} generated <b>${fmtFull(yAgg.actualRevenue)}</b> against an expected <b>${fmtFull(yAgg.expectedRevenue)}</b>,
+          a variance of <b style="color:${yAgg.variance<0?'var(--red)':'var(--green)'}">${fmtFull(yAgg.variance)}</b> (${yAgg.expectedRevenue?(yAgg.variance/yAgg.expectedRevenue*100).toFixed(1):'0.0'}%).
+          The largest modeled contributor was ${attr.slice().sort((a,b)=>a.val-b.val)[0].label.toLowerCase()},
+          accounting for roughly <b>${fmtFull(Math.abs(attr.slice().sort((a,b)=>a.val-b.val)[0].val))}</b> of the gap.
+          ${rec.count>=2?'This pattern has repeated on '+rec.count+' of the last '+rec.of+' '+wd+'s, suggesting a recurring operational issue rather than a one-day anomaly.':'Based on the trailing 4 weeks, this looks like a one-day anomaly rather than a recurring pattern.'}
+        </p>
+        <div class="divider"></div>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          ${attr.map(a=>`
+            <div class="bar-row"><div class="bar-label" style="width:210px">${a.label}</div>
+            <div class="bar-track"><div class="bar-fill leak" style="width:${clamp(Math.abs(a.val)/maxAbs*100,3,100)}%"></div></div>
+            <div class="bar-val" style="color:var(--red)">${fmtFull(a.val)}</div></div>`).join('')}
+        </div>
+      </div>
+      <div class="card card-pad">
+        <div class="section-title" style="margin-bottom:12px;font-size:13px">Recommended Actions <span class="tag">Recomputed for this location</span></div>
+        ${locActions.length ? '<div class="action-list">'+locActions.map((c,i)=>renderActionCard(c,i+1)).join('')+'</div>' : '<div class="tiny-note">No candidate actions cleared the materiality threshold for this location/selection.</div>'}
+      </div>
+    </div>
+
+    <div class="section-head"><div class="section-title">Provider Scorecard</div><div class="section-desc">${loc.name} only · benchmarked within provider type${category&&category!=='all'?' · filtered to '+category:''}</div></div>
+    <div id="loc-provider-table"></div>
+
+    <div class="section-head"><div class="section-title">Revenue Leakage</div></div>
+    ${leakOppSection([id],start,end,category)}
+
+    <div class="grid-2" style="margin-top:20px">
+      <div>
+        <div class="section-head" style="margin-top:0"><div class="section-title">Memberships</div></div>
+        <div class="card card-pad">
+          <div class="grid-3" style="margin-bottom:16px">
+            <div class="stat-mini"><div class="l">Active Members</div><div class="v">${yAgg.activeMembers}</div></div>
+            <div class="stat-mini"><div class="l">MRR</div><div class="v">${fmtFull(yAgg.mrr)}</div></div>
+            <div class="stat-mini"><div class="l">MRR At Risk</div><div class="v" style="color:var(--red)">${fmtFull(churn.mrrAtRisk)}</div></div>
+          </div>
+          ${membershipFunnel(agg)}
+          <div class="tiny-note">${churn.highRisk} of ${churn.dueSoon} renewing members flagged high risk this period. Membership figures are not segmented by service category.</div>
+        </div>
+      </div>
+      <div>
+        <div class="section-head" style="margin-top:0"><div class="section-title">Schedule / Capacity</div></div>
+        <div class="card card-pad">
+          <div class="grid-3" style="margin-bottom:14px">
+            <div class="stat-mini"><div class="l">Available Hrs</div><div class="v">${y.availableProviderHours}</div></div>
+            <div class="stat-mini"><div class="l">Booked Hrs</div><div class="v">${y.bookedHours.toFixed(1)}</div></div>
+            <div class="stat-mini"><div class="l">Utilization</div><div class="v">${fmtPct(yAgg.utilizationPct,0)}</div></div>
+          </div>
+          <div class="alert info">${ic('target',14)}<div><b>${forecast.window}</b> shows ${forecast.unusedHours.toFixed(1)} unused provider hours tomorrow — approximately <b>${fmtFull(forecastOppDollars)}</b> in revenue opportunity based on historical revenue/hour${category&&category!=='all'?' (scaled to '+category+')':''}.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-head"><div class="section-title">Pricing / Discounts</div></div>
+    <div class="card card-pad">
+      <div style="display:flex;flex-direction:column;gap:9px">
+        ${discBreak.map(d=>`<div class="bar-row"><div class="bar-label" style="width:210px">${d.type}</div>
+          <div class="bar-track"><div class="bar-fill leak" style="width:${clamp(d.amount/maxDisc*100,3,100)}%"></div></div>
+          <div class="bar-val">${fmtFull(d.amount)}</div></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="section-head"><div class="section-title">Client Behavior</div></div>
+    <div class="grid-3">
+      <div class="card card-pad stat-mini"><div class="l">New vs Returning</div><div class="v">${fmtPct(agg.newClients/(agg.newClients+agg.returningClients)*100,0)} <small>new</small></div></div>
+      <div class="card card-pad stat-mini"><div class="l">Rebooking Rate</div><div class="v">${fmtPct(agg.rebookingPct,0)}</div></div>
+      <div class="card card-pad stat-mini"><div class="l">Add-On / Upsell Rate</div><div class="v">${fmtPct(agg.addonRateActual,0)}</div></div>
+    </div>
+  `;
+  document.getElementById('content').innerHTML = html;
+  const provState = STATE.providerSort;
+  const provContainer = document.getElementById('loc-provider-table');
+  const doProv = ()=> renderProviderTable(provContainer, providers, provState, doProv);
+  doProv();
+}
+
+/* ===================================================================
+   VIEW: PROVIDERS
+   =================================================================== */
+// Fully computed: scans every provider currently in scope and returns whichever one has the
+// largest (revenue-per-client gap × client volume) vs. their own-type benchmark. Never a fixed
+// name — if the underlying numbers move, a different provider is highlighted.
+function findHighlightedProviderOpportunity(providersInScope){
+  let best=null;
+  providersInScope.forEach(p=>{
+    if(p.clientsSeen<8) return;
+    const bench = providerTypeBenchmark(p.type,p.id);
+    if(!bench.revenuePerClient) return;
+    const gapVal = (bench.revenuePerClient-p.revenuePerClient)*0.5*p.clientsSeen;
+    if(gapVal>0 && (!best || gapVal>best.gapVal)) best = {p, bench, gapVal};
+  });
+  return best;
+}
+function viewProviders(){
+  const locIds = currentLocIds();
+  const category = STATE.category;
+  let inScope = Object.values(PROVIDER_PERF).filter(p=>locIds.includes(p.locId));
+  if(category && category!=='all' && CATEGORY_TO_TYPE[category]) inScope = inScope.filter(p=>p.type===CATEGORY_TO_TYPE[category]);
+  let providers = inScope;
+  if(STATE.providerTypeFilter!=='all') providers = providers.filter(p=>p.type===STATE.providerTypeFilter);
+
+  const highlight = findHighlightedProviderOpportunity(inScope);
+
+  const html = `
+    <div class="page-title">Provider Scorecard</div>
+    <div class="page-sub">${providers.length} providers · benchmarked only within like-for-like provider type · trailing 30 days${category&&category!=='all'?' · '+category:''}</div>
+    <div class="data-caption">${ic('warn',13)}<span>Synthetic dataset modeled through ${YESTERDAY.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Provider names and figures are synthetic, not real staff.</span></div>
+
+    <div class="section-head"><div class="section-title">Highlighted Opportunity</div><div class="section-desc">Recomputed each time — whichever provider has the largest gap × volume in the current selection</div></div>
+    <div class="brief-card">
+      <div class="brief-head"><span class="brief-badge">${ic('spark',12)} MarginIQ AI</span></div>
+      <div class="brief-body">${highlight ? `<p><b class="loc-tag">${highlight.p.name}</b> (${LOC_BY_ID[highlight.p.locId].name}, ${highlight.p.type}) generates <b>${((highlight.bench.revenuePerClient-highlight.p.revenuePerClient)/highlight.bench.revenuePerClient*100).toFixed(0)}%</b> less revenue per client than the comparable-${highlight.p.type.toLowerCase()} median (<span class="money">${fmtFull(highlight.p.revenuePerClient)}</span> vs <span class="money">${fmtFull(highlight.bench.revenuePerClient)}</span>) across ${highlight.p.clientsSeen} clients seen. Add-on rate is <b>${highlight.p.upsellPct}%</b> vs a comparable-provider median of <b>${highlight.bench.upsellPct.toFixed(0)}%</b>. Closing half the revenue-per-client gap represents approximately <span class="money">${fmtFull(highlight.gapVal)}</span>/month.</p>` : '<p>No standout provider opportunity (gap × volume) in the current selection.</p>'}</div>
+    </div>
+
+    <div class="section-head"><div class="section-title">All Providers</div>
+      <div class="pill-row">
+        ${['all','Injector','Esthetician','Laser Tech'].map(t=>`<button class="filter-pill ${STATE.providerTypeFilter===t?'active':''}" onclick="STATE.providerTypeFilter='${t}';viewProviders()" style="border:1px solid var(--border)">${t==='all'?'All Types':t}</button>`).join('')}
+      </div>
+    </div>
+    <div id="provider-table"></div>
+    <div class="tiny-note">Benchmarks compare each provider only against others of the same type (injector vs injector, esthetician vs esthetician, laser vs laser) — never across unlike roles.</div>
+  `;
+  document.getElementById('content').innerHTML = html;
+  const provContainer = document.getElementById('provider-table');
+  const doProv = ()=> renderProviderTable(provContainer, providers, STATE.providerSort, doProv);
+  doProv();
+}
+
+/* ===================================================================
+   VIEW: MEMBERSHIP
+   =================================================================== */
+function viewMembership(){
+  const {start,end} = currentRangeIdx();
+  const locIds = currentLocIds();
+  const agg = aggregatePortfolio(locIds,start,end); // membership fields are never category-scaled
+  const prior = priorPeriod(start,end);
+  const aggPrior = aggregatePortfolio(locIds,Math.max(0,prior.start),Math.max(0,prior.end));
+  const churnAgg = locIds.reduce((a,id)=>{
+    const c = MEMBERSHIP_CHURN_RISK[id];
+    a.dueSoon += c.dueSoon; a.highRisk += c.highRisk; a.mrrAtRisk += c.mrrAtRisk; return a;
+  },{dueSoon:0,highRisk:0,mrrAtRisk:0});
+  const totalRenewed = agg.locAggs.reduce((a,x)=>a+x.renewed,0);
+  const totalDue = agg.locAggs.reduce((a,x)=>a+x.renewalsDue,0);
+  const totalFailed = agg.locAggs.reduce((a,x)=>a+x.failedPayments,0);
+  const renewalPct = totalDue>0? totalRenewed/totalDue*100:0;
+  const priorRenewed = aggPrior.locAggs.reduce((a,x)=>a+x.renewed,0), priorDue = aggPrior.locAggs.reduce((a,x)=>a+x.renewalsDue,0);
+  const priorRenewalPct = priorDue>0 ? priorRenewed/priorDue*100 : renewalPct;
+
+  const rankedByRisk = locIds.map(id=>({id,name:LOC_BY_ID[id].name,...MEMBERSHIP_CHURN_RISK[id]})).sort((a,b)=>b.mrrAtRisk-a.mrrAtRisk).slice(0,8);
+  const maxRisk = Math.max(...rankedByRisk.map(r=>r.mrrAtRisk),1);
+
+  const html = `
+    <div class="page-title">Membership Intelligence</div>
+    <div class="page-sub">${locIds.length} locations · ${rangeSubLabel()}</div>
+    <div class="data-caption">${ic('warn',13)}<span>Synthetic dataset modeled through ${YESTERDAY.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Member names and figures are synthetic. Membership metrics are portfolio/location-wide and are not segmented by the Category filter.${STATE.category&&STATE.category!=='all'?' (Category filter "'+STATE.category+'" has no effect on this page.)':''}</span></div>
+
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+      ${kpiCard({label:'Active Members', value:agg.locAggs.reduce((a,x)=>a+x.activeMembers,0).toLocaleString()})}
+      ${kpiCard({label:'Membership MRR', value:fmtFull(agg.mrr), color:'#22d3b8'})}
+      ${kpiCard({label:'Renewal %', value:fmtPct(renewalPct,0), subLines:[chip(renewalPct-priorRenewalPct,{isPct:true})+' vs prior period']})}
+      ${kpiCard({label:'MRR At Risk', value:fmtFull(churnAgg.mrrAtRisk), color:'#f4574f', subLines:[churnAgg.highRisk+' members high risk']})}
+    </div>
+
+    <div class="section-head"><div class="section-title">Renewal Funnel</div><div class="section-desc">Active → Renewals Due → Renewed → Failed Payment → Cancelled → Recovered</div></div>
+    <div class="card card-pad">${membershipFunnel({activeMembers:agg.locAggs.reduce((a,x)=>a+x.activeMembers,0), renewalsDue:totalDue, renewed:totalRenewed, failedPayments:totalFailed, cancelledMemberships:agg.locAggs.reduce((a,x)=>a+x.cancelledMemberships,0)})}</div>
+
+    <div class="section-head"><div class="section-title">Membership Churn Risk</div><div class="section-desc">${churnAgg.dueSoon} memberships renew within 14 days · ${churnAgg.highRisk} are high risk · ${fmtFull(churnAgg.mrrAtRisk)} MRR at risk</div></div>
+    <div class="grid-2">
+      <div class="card card-pad">
+        <div class="section-title" style="font-size:12.5px;margin-bottom:12px">MRR At Risk by Location</div>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          ${rankedByRisk.map(r=>`<div class="bar-row"><div class="bar-label" style="width:150px"><a href="#/location/${r.id}" style="color:var(--text-dim)">${r.name}</a></div>
+            <div class="bar-track"><div class="bar-fill leak" style="width:${clamp(r.mrrAtRisk/maxRisk*100,3,100)}%"></div></div>
+            <div class="bar-val">${fmtFull(r.mrrAtRisk)}</div></div>`).join('')}
+        </div>
+      </div>
+      <div class="card card-pad">
+        <div class="section-title" style="font-size:12.5px;margin-bottom:12px">Common Risk Factors</div>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          ${RISK_FACTORS.map(f=>{
+            let n=0; locIds.forEach(id=>MEMBERSHIP_CHURN_RISK[id].members.forEach(m=>{if(m.riskFactors.includes(f)) n++;}));
+            return {f,n};
+          }).sort((a,b)=>b.n-a.n).map(x=>`<div class="bar-row"><div class="bar-label" style="width:190px;text-transform:capitalize">${x.f}</div>
+            <div class="bar-track"><div class="bar-fill opp" style="width:${clamp(x.n/8*100,3,100)}%"></div></div><div class="bar-val">${x.n}</div></div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="section-head"><div class="section-title">At-Risk Members</div></div>
+    ${churnRiskTable(locIds)}
+  `;
+  document.getElementById('content').innerHTML = html;
+}
+
+/* ===================================================================
+   VIEW: LABOR & CAPACITY
+   =================================================================== */
+function viewLabor(){
+  const {start,end} = currentRangeIdx();
+  const locIds = currentLocIds();
+  const category = STATE.category;
+  const agg = aggregatePortfolio(locIds,start,end,category);
+
+  const flags = [];
+  locIds.forEach(id=>{
+    const loc = LOC_BY_ID[id];
+    const a = aggregateLocation(id,start,end,category);
+    if(a.overtimeHours/Math.max(1,(end-start+1)) > 5) flags.push({sev:'bad',text:'<b>'+loc.name+'</b>: excessive overtime — '+a.overtimeHours.toFixed(1)+' OT hours this period ('+fmtFull(a.overtimeCost)+').'});
+    if(a.utilizationPct < 58) flags.push({sev:'warn',text:'<b>'+loc.name+'</b>: providers sitting idle — utilization at '+fmtPct(a.utilizationPct,0)+' vs 68% portfolio target.'});
+    if(a.laborPctActual - a.laborPctExpected > 3) flags.push({sev:'bad',text:'<b>'+loc.name+'</b>: consistently above labor target — '+fmtPct(a.laborPctActual)+' actual vs '+fmtPct(a.laborPctExpected)+' expected.'});
+  });
+  if(!flags.length) flags.push({sev:'info',text:'No material labor anomalies detected for this selection.'});
+
+  const capRows = locIds.map(id=>{
+    const loc=LOC_BY_ID[id]; const a=aggregateLocation(id,start,end,category); const f=CAPACITY_FORECAST[id];
+    return {loc,a,f, oppDollars:f.oppDollars*categoryMultiplier(id,category)};
+  }).sort((a,b)=>b.oppDollars-a.oppDollars);
+
+  const html = `
+    <div class="page-title">Labor & Capacity Intelligence</div>
+    <div class="page-sub">${locIds.length} locations · ${rangeSubLabel()}${category&&category!=='all'?' · '+category:''}</div>
+    <div class="data-caption">${ic('warn',13)}<span>Synthetic dataset modeled through ${YESTERDAY.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Not Empower operating data.</span></div>
+
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+      ${kpiCard({label:'Total Labor Cost', value:fmtFull(agg.laborCostActual)})}
+      ${kpiCard({label:'Labor % of Revenue', value:fmtPct(agg.laborPctActual), subLines:['Target '+fmtPct(agg.laborPctExpected)]})}
+      ${kpiCard({label:'Overtime Hours / Cost', value:agg.locAggs.reduce((a,x)=>a+x.overtimeHours,0).toFixed(1)+' hrs', subLines:[fmtFull(agg.locAggs.reduce((a,x)=>a+x.overtimeCost,0))+' cost']})}
+      ${kpiCard({label:'Revenue / Labor Hour', value:fmtFull(agg.actualRevenue/Math.max(1,agg.workedHours))})}
+    </div>
+    <div class="grid-3" style="margin-top:12px">
+      ${kpiCard({label:'Scheduled Hours', value:agg.locAggs.reduce((a,x)=>a+x.scheduledHours,0).toFixed(0)})}
+      ${kpiCard({label:'Provider Productive Hours', value:agg.locAggs.reduce((a,x)=>a+x.providerProductiveHours,0).toFixed(0)})}
+      ${kpiCard({label:'Paid Unbooked Hours', value:agg.locAggs.reduce((a,x)=>a+x.paidUnbookedHours,0).toFixed(0)})}
+    </div>
+
+    <div class="section-head"><div class="section-title">Labor % Trend</div><div class="section-desc">Portfolio actual vs. expected, last 30 days</div></div>
+    <div class="card card-pad"><div style="height:230px" id="chart-labor-trend" class="svg-chart-holder"></div></div>
+
+    <div class="section-head"><div class="section-title">Flags & Anomalies</div></div>
+    <div style="display:flex;flex-direction:column;gap:9px">
+      ${flags.map(f=>'<div class="alert '+f.sev+'">'+ic('warn',14)+'<div>'+f.text+'</div></div>').join('')}
+    </div>
+
+    <div class="section-head"><div class="section-title">Capacity & Tomorrow's Forecast</div><div class="section-desc">Unused provider hours forecast for tomorrow, ranked by revenue opportunity</div></div>
+    <div class="tbl-wrap"><table class="dtable"><thead><tr><th>Location</th><th class="num">Available Hrs</th><th class="num">Booked Hrs</th><th class="num">Utilization %</th><th>Forecasted Gap</th><th class="num">Opportunity</th></tr></thead><tbody>
+      ${capRows.map(r=>`<tr class="clickable" onclick="navigate('location/${r.loc.id}')"><td><b>${r.loc.name}</b></td><td class="num">${(r.a.workedHours/(end-start+1)).toFixed(1)}</td><td class="num">${(r.a.utilizationPct/100*r.a.workedHours/(end-start+1)).toFixed(1)}</td><td class="num">${fmtPct(r.a.utilizationPct,0)}</td><td>${r.f.window}</td><td class="num" style="color:var(--green)">${fmtFull(r.oppDollars)}</td></tr>`).join('')}
+    </tbody></table></div>
+  `;
+  document.getElementById('content').innerHTML = html;
+
+  // Chart initialization is optional and non-blocking: KPIs, flags and the capacity
+  // table above are already fully rendered at this point.
+  try{
+    const labels=[]; const laborActS=[]; const laborExpS=[];
+    const s30=NDAYS-30, e30=NDAYS-1;
+    for(let i=s30;i<=e30;i++){
+      labels.push(fmtDate(dayDate(i)));
+      let costA=0,revA=0,costE=0,revE=0;
+      locIds.forEach(id=>{ const d=DAILY_BY_LOC[id][i]; costA+=d.laborCostActual; revA+=d.actualRevenue; costE+=d.laborCostExpected; revE+=d.expectedRevenue; });
+      laborActS.push(costA/revA*100); laborExpS.push(costE/revE*100);
+    }
+    trendChart('chart-labor-trend', labels, [
+      {label:'Actual Labor %', data:laborActS, color:'#f5a524'},
+      {label:'Target Labor %', data:laborExpS, color:'#5f6779', dashed:true},
+    ], {yFmt:v=>v.toFixed(0)+'%'});
+  }catch(err){
+    console.error('[MarginIQ] labor trend chart failed to build:', err);
+    const el = document.getElementById('chart-labor-trend');
+    if(el) el.innerHTML = '<div class="chart-fallback">'+ic('warn',15)+'<div>This chart couldn\'t render, but the rest of the dashboard is unaffected.</div></div>';
+  }
+}
+
+/* ===================================================================
+   VIEW: DISCOUNTS
+   =================================================================== */
+function viewDiscounts(){
+  const {start,end} = currentRangeIdx();
+  const locIds = currentLocIds();
+  const category = STATE.category;
+  const agg = aggregatePortfolio(locIds,start,end,category);
+  const prior = priorPeriod(start,end);
+  const aggPrior = aggregatePortfolio(locIds,Math.max(0,prior.start),Math.max(0,prior.end),category);
+
+  const byType = {};
+  locIds.forEach(id=>discountBreakdownFor(id,start,end,category).forEach(d=>{ byType[d.type]=(byType[d.type]||0)+d.amount; }));
+  const typeRows = Object.entries(byType).map(([type,amount])=>({type,amount})).sort((a,b)=>b.amount-a.amount);
+  const maxType = Math.max(...typeRows.map(r=>r.amount));
+
+  const byLoc = locIds.map(id=>{ const a=aggregateLocation(id,start,end,category); return {id,name:LOC_BY_ID[id].name,amount:a.discountDollars,pct:a.discountPctActual}; }).sort((a,b)=>b.amount-a.amount).slice(0,10);
+  const maxLoc = Math.max(...byLoc.map(r=>r.amount),1);
+
+  let byProvider = Object.values(PROVIDER_PERF).filter(p=>locIds.includes(p.locId));
+  if(category && category!=='all' && CATEGORY_TO_TYPE[category]) byProvider = byProvider.filter(p=>p.type===CATEGORY_TO_TYPE[category]);
+  byProvider = byProvider.sort((a,b)=>b.discountPct-a.discountPct).slice(0,8);
+
+  const rng = seededRng('codes'+start+end+category);
+  const codeWeights = DISCOUNT_CODES.map(()=>rand(rng,0.4,1.6)); const cwSum=codeWeights.reduce((a,b)=>a+b,0);
+  const byCode = DISCOUNT_CODES.map((c,i)=>({code:c,amount:agg.locAggs.reduce((a,x)=>a+x.discountDollars,0)*codeWeights[i]/cwSum})).sort((a,b)=>b.amount-a.amount);
+  const maxCode = Math.max(...byCode.map(r=>r.amount),1);
+
+  // anomaly detection: same-tier locations, biggest realized-price gap (within current filter/category)
+  let anomaly=null, bestGap=0;
+  function realizedPrice(id){ const a=aggregateLocation(id,start,end,category); const appts=a.days.reduce((s,d)=>s+d.totalAppts,0)*categoryMultiplier(id,category); return a.actualRevenue/Math.max(1,appts); }
+  const scopedDefs = LOCATION_DEFS.filter(l=>locIds.includes(l.id));
+  scopedDefs.forEach(A=>scopedDefs.forEach(B=>{
+    if(A.id===B.id || A.tier!==B.tier) return;
+    const pa=realizedPrice(A.id), pb=realizedPrice(B.id);
+    const gapPct = pa>0 ? (pa-pb)/pa*100 : 0;
+    if(gapPct>bestGap){ bestGap=gapPct; anomaly={a:A,b:B,pa,pb,gapPct, revDiff: (aggregateLocation(A.id,start,end,category).actualRevenue-aggregateLocation(B.id,start,end,category).actualRevenue)}; }
+  }));
+
+  const avgDiscPct = agg.locAggs.length? agg.locAggs.reduce((a,x)=>a+x.discountPctActual,0)/agg.locAggs.length : 0;
+  const avgDiscPctPrior = aggPrior.locAggs.length? aggPrior.locAggs.reduce((a,x)=>a+x.discountPctActual,0)/aggPrior.locAggs.length : avgDiscPct;
+
+  const html = `
+    <div class="page-title">Discount / Price Leakage</div>
+    <div class="page-sub">${locIds.length} locations · ${rangeSubLabel()}${category&&category!=='all'?' · '+category:''}</div>
+    <div class="data-caption">${ic('warn',13)}<span>Synthetic dataset modeled through ${YESTERDAY.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Discount codes and figures are synthetic, not real transactions.</span></div>
+
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+      ${kpiCard({label:'Discount $', value:fmtFull(agg.locAggs.reduce((a,x)=>a+x.discountDollars,0)), color:'#f4574f'})}
+      ${kpiCard({label:'Discount % of Gross Sales', value:fmtPct(avgDiscPct)})}
+      ${kpiCard({label:'Refunds / Comps', value:fmtFull(agg.locAggs.reduce((a,x)=>a+x.refundsDollars,0))})}
+      ${kpiCard({label:'vs Prior Period', value:(avgDiscPct-avgDiscPctPrior>=0?'+':'')+(avgDiscPct-avgDiscPctPrior).toFixed(1)+'pts', color:'#f5a524'})}
+    </div>
+
+    ${anomaly ? `<div class="section-head"><div class="section-title">Anomaly Detected</div></div>
+    <div class="alert bad">${ic('warn',15)}<div><b>${anomaly.a.name}</b> generated similar treatment volume to <b>${anomaly.b.name}</b> but realized <b>${fmtFull(Math.abs(anomaly.revDiff))} ${anomaly.revDiff<0?'less':'more'}</b> revenue over this period because realized price per visit was <b>${anomaly.gapPct.toFixed(1)}%</b> lower (${fmtFull(anomaly.pa)} vs ${fmtFull(anomaly.pb)}).</div></div>` : ''}
+
+    <div class="section-head"><div class="section-title">Discount by Type</div></div>
+    <div class="card card-pad"><div style="display:flex;flex-direction:column;gap:9px">
+      ${typeRows.map(r=>`<div class="bar-row"><div class="bar-label" style="width:210px">${r.type}</div><div class="bar-track"><div class="bar-fill leak" style="width:${clamp(r.amount/maxType*100,3,100)}%"></div></div><div class="bar-val">${fmtFull(r.amount)}</div></div>`).join('')}
+    </div></div>
+
+    <div class="grid-2" style="margin-top:20px">
+      <div>
+        <div class="section-head" style="margin-top:0"><div class="section-title">By Location</div></div>
+        <div class="card card-pad"><div style="display:flex;flex-direction:column;gap:9px">
+          ${byLoc.map(r=>`<div class="bar-row"><div class="bar-label" style="width:150px"><a href="#/location/${r.id}" style="color:var(--text-dim)">${r.name}</a></div><div class="bar-track"><div class="bar-fill leak" style="width:${clamp(r.amount/maxLoc*100,3,100)}%"></div></div><div class="bar-val">${fmtPct(r.pct)}</div></div>`).join('')}
+        </div></div>
+      </div>
+      <div>
+        <div class="section-head" style="margin-top:0"><div class="section-title">By Code</div></div>
+        <div class="card card-pad"><div style="display:flex;flex-direction:column;gap:9px">
+          ${byCode.map(r=>`<div class="bar-row"><div class="bar-label" style="width:150px;font-family:var(--mono);font-size:11.5px">${r.code}</div><div class="bar-track"><div class="bar-fill leak" style="width:${clamp(r.amount/maxCode*100,3,100)}%"></div></div><div class="bar-val">${fmtFull(r.amount)}</div></div>`).join('')}
+        </div></div>
+      </div>
+    </div>
+
+    <div class="section-head"><div class="section-title">By Provider — Highest Discretionary Discounters</div></div>
+    <div class="tbl-wrap"><table class="dtable"><thead><tr><th>Provider</th><th>Type</th><th>Location</th><th class="num">Discount %</th><th class="num">Revenue</th></tr></thead><tbody>
+      ${byProvider.map(p=>`<tr><td><b>${p.name}</b></td><td><span class="badge-type">${p.type}</span></td><td>${LOC_BY_ID[p.locId].name}</td><td class="num" style="color:var(--red)">${fmtPct(p.discountPct)}</td><td class="num">${fmtFull(p.revenue)}</td></tr>`).join('')}
+    </tbody></table></div>
+  `;
+  document.getElementById('content').innerHTML = html;
+}
+
+/* ===================================================================
+   VIEW: ASK THE PORTFOLIO AI
+   =================================================================== */
+const SUGGESTED_QUESTIONS = [
+  'Where should I focus today?',
+  'Why is this action ranked first?',
+  'Why this location rather than the next one?',
+  'What is the strongest argument against this diagnosis?',
+  'Could the location manager handle this?',
+  'What happens if we do nothing?',
+  'Which issue has the highest confidence?',
+  'Which recommendation carries the most downside if wrong?',
+  'What changed from the prior comparable period?',
+  'Show the calculation.',
+  'Which assumption matters most?',
+  'Which locations have the worst labor efficiency?',
+];
+
+/* ---------- honest non-answers for questions this model cannot support ----------
+   Checked before any pattern match so we never fabricate a confident-sounding
+   answer to a question outside what's actually modeled. */
+const UNSUPPORTED_TOPICS = [
+  {test:/ebitda|net income|profit margin|\btax\b|cogs|cost of goods/, note:'This model tracks modeled revenue, controllable margin leakage, and theoretical opportunity only — it does not compute EBITDA, net income, tax, or full P&amp;L profit.'},
+  {test:/payroll\b|headcount(?! of)|salary|wage rate/, note:'Payroll totals, headcount, and wage-rate data beyond modeled provider hours and labor % are not part of this dataset.'},
+  {test:/stock price|valuation|deal multiple|acquisition|m&a/, note:'Portfolio valuation, deal multiples, and M&amp;A questions are outside this operating dashboard\'s scope.'},
+  {test:/next quarter|next month'?s|forecast beyond|predict|will happen in \d/, note:'This model reports on the selected historical/current period and a single-day-ahead capacity forecast (Labor &amp; Capacity page) — it does not generate multi-period forward forecasts.'},
+  {test:/competitor|market share/, note:'No competitor or market-share data is modeled in this dataset.'},
+  {test:/real patient|actual client|hipaa|medical record|ssn|social security/, note:'All client and member names and records in MarginIQ are synthetic — there is no real patient or client data to query.'},
+];
+
+function chatScopeNote(locIds, category){
+  const filtered = STATE.companyId!=='all' || STATE.locationId!=='all' || (category&&category!=='all');
+  return filtered ? ' (scoped to '+locIds.length+' location'+(locIds.length===1?'':'s')+(category&&category!=='all'?', '+category:'')+', '+rangeSubLabel()+')' : '';
+}
+function findLocationMention(q){ return ALL_LOC_IDS.find(id=>q.includes(LOC_BY_ID[id].name.toLowerCase())); }
+function topLocationCandidates(candidates){
+  const best = {};
+  candidates.forEach(c=>{ if(!best[c.locId] || c.score>best[c.locId].score) best[c.locId]=c; });
+  return Object.values(best).sort((a,b)=>b.score-a.score);
+}
+function resolveReferencedAction(q, candidates, top5){
+  const wantsContext = /\bthis (action|recommendation|issue|diagnosis|one)\b|\bthat (action|recommendation|issue)\b|\bit\b/.test(q);
+  if(wantsContext && STATE.chatContext.lastActionId){
+    const found = candidates.find(c=>c.id===STATE.chatContext.lastActionId);
+    if(found) return found;
+  }
+  return (top5&&top5[0]) || candidates[0] || null;
+}
+function rememberAction(c){ if(c){ STATE.chatContext.lastActionId=c.id; STATE.chatContext.lastLocId=c.locId; } }
+function noDataAnswer(note){
+  return '<p><b>Low confidence — I can\'t ground an answer to that in the current model.</b> '+note+'</p>'
+    +'<p>I can answer questions about: leakage/opportunity by location or category, action priority and its evidence/confidence/alternative explanation, labor and discount trends, membership churn risk, provider upsell/rebooking gaps, and period-over-period comparisons — all from this synthetic dataset.</p>';
+}
+function actionRefHtml(c){
+  return '<b class="loc-tag">'+c.loc.name+'</b> — '+c.title.toLowerCase()+' (Score '+c.score+'/100, '+fmtScorePct(c.confidence)+' confidence)';
+}
+
+function answerQuestion(qRaw){
+  const q = qRaw.toLowerCase().trim();
+  STATE.chatContext.lastQuestion = qRaw;
+  const range = currentRangeIdx();
+  const {start,end} = range;
+  const opts = {partial: !!range.partial};
+  const category = STATE.category;
+  const locIds = currentLocIds();
+  const scope = chatScopeNote(locIds,category);
+
+  if(!locIds.length){
+    return '<p>No locations match the current company/location filter, so there\'s nothing to compute against. Widen the filter and ask again.</p>';
+  }
+
+  const unsupported = UNSUPPORTED_TOPICS.find(t=>t.test.test(q));
+  if(unsupported) return noDataAnswer(unsupported.note);
+
+  const candidates = computeActionCandidates(locIds,start,end,category,opts);
+  const top5 = topActions(locIds,start,end,category,5,opts);
+
+  // 1. Why is this action ranked first?
+  if(q.includes('ranked first')||q.includes('rank first')||q.includes('ranked top')||q.includes('ranked highest')||(q.includes('why')&&q.includes('top')&&q.includes('action'))){
+    if(!top5.length) return '<p>No candidate actions cleared the materiality threshold for the current selection'+scope+' — there\'s nothing ranked to explain.</p>';
+    const c = top5[0], runner = top5[1];
+    rememberAction(c);
+    let html = '<p>'+actionRefHtml(c)+' is ranked first because it scores highest on the Action Priority formula'+scope+'. '+scoreCalcHtml(c)+'</p>';
+    if(runner) html += '<p>The next-closest candidate, '+actionRefHtml(runner)+', trails by '+(c.score-runner.score)+' points — mainly '+(c.impact>runner.impact?'larger modeled dollar impact':(c.controllability>runner.controllability?'higher controllability':'higher urgency or confidence'))+'.</p>';
+    return html;
+  }
+
+  // 2. Why this location rather than the next one?
+  if(q.includes('rather than')||(q.includes('why')&&q.includes('location')&&(q.includes('next one')||q.includes('not the')))){
+    const locRanked = topLocationCandidates(candidates);
+    if(locRanked.length<2) return '<p>Only one location has a candidate action clearing the materiality threshold in the current selection'+scope+', so there\'s no runner-up to compare against.</p>';
+    const [top,next] = locRanked;
+    rememberAction(top);
+    return '<p><b class="loc-tag">'+top.loc.name+'</b> leads over <b class="loc-tag">'+next.loc.name+'</b> ('+top.score+' vs '+next.score+') on its top issue, "'+top.title+'". The gap comes mostly from '
+      +[['impact',top.impact-next.impact,fmtFull(Math.abs(top.impact-next.impact))+' more modeled dollars at stake'],
+        ['controllability',top.controllability-next.controllability,'higher controllability ('+fmtScorePct(top.controllability)+' vs '+fmtScorePct(next.controllability)+')'],
+        ['urgency',top.urgency-next.urgency,'higher urgency ('+fmtScorePct(top.urgency)+' vs '+fmtScorePct(next.urgency)+')']]
+        .sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0][2]
+      +'.</p>';
+  }
+
+  // 3. Strongest argument against this diagnosis
+  if(q.includes('argument against')||q.includes('against this diagnosis')||q.includes('strongest argument')||q.includes('could be wrong')){
+    const c = resolveReferencedAction(q,candidates,top5);
+    if(!c) return '<p>No candidate action is currently in view to challenge'+scope+'.</p>';
+    rememberAction(c);
+    return '<p>For '+actionRefHtml(c)+', the strongest alternative explanation is: '+c.altExplanation+'</p><p>What would change this assessment: '+c.changeIf+'</p>';
+  }
+
+  // 4. Could the location manager handle this?
+  if(q.includes('location manager')){
+    const c = resolveReferencedAction(q,candidates,top5);
+    if(!c) return '<p>No candidate action is currently in view'+scope+'.</p>';
+    rememberAction(c);
+    if(c.owner==='Location Manager') return '<p>Yes — '+actionRefHtml(c)+' is modeled as locally resolvable ('+fmtScorePct(c.localResolvable)+' local-resolvability score) and is assigned to the Location Manager'+(c.systemic?', though it also shows up broadly enough across the portfolio ('+c.systemicCount+' locations) that RDO visibility is still worth having.':'.')+'</p>';
+    return '<p>Likely not on its own — '+actionRefHtml(c)+' has a lower local-resolvability score ('+fmtScorePct(c.localResolvable)+') and is assigned to RDO / Regional Director'+(c.systemic?', because the same pattern shows up across '+c.systemicCount+' locations and probably needs a policy-level decision rather than a single-location fix.':', based on its controllability and scope.')+'</p>';
+  }
+
+  // 5. What happens if we do nothing?
+  if(q.includes('do nothing')||q.includes("if we don't")||q.includes('if nothing is done')||q.includes('no action')){
+    const c = resolveReferencedAction(q,candidates,top5);
+    if(!c) return '<p>No candidate action is currently in view'+scope+'.</p>';
+    rememberAction(c);
+    const recurNote = c.recurrence>=0.5 ? 'It has already shown up on '+c.recurrenceLabel+', so the model expects the pattern to continue at a similar rate if unaddressed.' : 'It hasn\'t yet been established as a recurring pattern, so the model can\'t confidently project it forward — but the current-period impact stands regardless.';
+    return '<p>If left unaddressed, '+actionRefHtml(c)+' represents <span class="money">'+fmtFull(c.impact)+'</span> that continues to '+(c.type==='leak'?'be lost':'go uncaptured')+' for the current selection'+scope+'. '+recurNote+' Confidence in this projection: '+fmtScorePct(c.confidence)+'.</p>';
+  }
+
+  // 6. Which issue has the highest confidence?
+  if(q.includes('highest confidence')||(q.includes('which')&&q.includes('confidence'))){
+    if(!candidates.length) return '<p>No candidate issues cleared the materiality threshold for the current selection'+scope+'.</p>';
+    const ranked = candidates.slice().sort((a,b)=>b.confidence-a.confidence).slice(0,3);
+    rememberAction(ranked[0]);
+    return '<p>Ranked by confidence'+scope+':</p><ul>'+ranked.map((c,i)=>'<li>#'+(i+1)+' '+actionRefHtml(c)+' — <span class="money">'+fmtFull(c.impact)+'</span></li>').join('')+'</ul>';
+  }
+
+  // 7. Which recommendation carries the most downside if wrong?
+  if(q.includes('downside')||(q.includes('wrong')&&(q.includes('risk')||q.includes('most')))){
+    if(!candidates.length) return '<p>No candidate issues cleared the materiality threshold for the current selection'+scope+'.</p>';
+    const ranked = candidates.slice().sort((a,b)=>(b.impact*(1-b.confidence))-(a.impact*(1-a.confidence))).slice(0,3);
+    rememberAction(ranked[0]);
+    return '<p>Ranked by modeled impact × (1 − confidence) — the candidates where being wrong would cost the most'+scope+':</p><ul>'
+      +ranked.map((c,i)=>'<li>#'+(i+1)+' '+actionRefHtml(c)+' — <span class="money">'+fmtFull(c.impact)+'</span> at stake with only '+fmtScorePct(c.confidence)+' confidence. Alternative explanation: '+c.altExplanation+'</li>').join('')+'</ul>';
+  }
+
+  // 8. What changed from the prior comparable period?
+  if(q.includes('prior')||q.includes('changed from')||q.includes('vs last period')||q.includes('compared to')||(q.includes('what changed'))){
+    const prior = priorPeriod(start,end);
+    const p = aggregatePortfolio(locIds,start,end,category);
+    const pr = aggregatePortfolio(locIds,Math.max(0,prior.start),Math.max(0,prior.end),category);
+    return '<p>Comparing '+rangeSubLabel()+' to the equal-length prior period'+scope+':</p><ul>'
+      +'<li>Net revenue: '+fmtFull(p.actualRevenue)+' vs '+fmtFull(pr.actualRevenue)+' ('+(p.actualRevenue-pr.actualRevenue>=0?'+':'')+fmtFull(p.actualRevenue-pr.actualRevenue)+')</li>'
+      +'<li>Modeled leakage: '+fmtFull(p.leak.total)+' vs '+fmtFull(pr.leak.total)+' ('+(p.leak.total-pr.leak.total>=0?'+':'')+fmtFull(p.leak.total-pr.leak.total)+')</li>'
+      +'<li>Theoretical opportunity: '+fmtFull(p.opp.total)+' vs '+fmtFull(pr.opp.total)+' ('+(p.opp.total-pr.opp.total>=0?'+':'')+fmtFull(p.opp.total-pr.opp.total)+')</li>'
+      +'<li>Labor %: '+fmtPct(p.laborPctActual)+' vs '+fmtPct(pr.laborPctActual)+'</li></ul>';
+  }
+
+  // 9. Show the calculation
+  if(q.includes('show the calc')||q.includes('show calculation')||q.includes('calculation')){
+    const c = resolveReferencedAction(q,candidates,top5);
+    if(!c) return '<p>No candidate action is currently in view to show a calculation for'+scope+'.</p>';
+    rememberAction(c);
+    return '<p>For '+actionRefHtml(c)+':</p><p style="font-family:var(--mono);font-size:11px;line-height:1.7">'+scoreCalcHtml(c)+'</p>';
+  }
+
+  // 10. Which assumption matters most?
+  if(q.includes('assumption')){
+    const c = resolveReferencedAction(q,candidates,top5);
+    if(!c) return '<p>No candidate action is currently in view'+scope+'.</p>';
+    rememberAction(c);
+    const top2 = c.scoreBreakdown.slice().sort((a,b)=>(b.weight*b.value)-(a.weight*a.value))[0];
+    return '<p>For '+actionRefHtml(c)+', the largest single contributor to the score is <b>'+top2.label+'</b> ('+(top2.weight*top2.value*100).toFixed(1)+' of '+c.score+' points).</p>'
+      +'<p>The assumption most likely to change the outcome: '+c.changeIf+' The strongest alternative explanation is: '+c.altExplanation+'</p>';
+  }
+
+  // ---- dynamic legacy-style questions (generalized, filter-aware) ----
+
+  const mentionedLoc = findLocationMention(q);
+  if(mentionedLoc && (q.includes('why')||q.includes('miss')||q.includes('perform')||q.includes('doing')||q.includes('how is'))){
+    const loc = LOC_BY_ID[mentionedLoc];
+    const a = aggregateLocation(mentionedLoc,start,end,category);
+    rememberAction(candidates.find(c=>c.locId===mentionedLoc));
+    return '<p><b class="loc-tag">'+loc.name+'</b> '+(a.variance<0?'missed':'beat')+' expected revenue by <span class="money">'+fmtFull(Math.abs(a.variance))+'</span> over '+rangeSubLabel()+(category&&category!=='all'?' ('+category+')':'')+'.</p>'
+      +'<ul><li>Labor ran at <b>'+fmtPct(a.laborPctActual)+'</b> vs a <b>'+fmtPct(a.laborPctExpected)+'</b> target ≈ <span class="money">'+fmtFull(a.leak.labor)+'</span></li>'
+      +'<li>Discounting hit <b>'+fmtPct(a.discountPctActual)+'</b> vs a '+fmtPct(loc.discountBase)+' documented baseline ≈ <span class="money">'+fmtFull(a.leak.discount)+'</span></li>'
+      +'<li>Membership + cancellations + refunds added another <span class="money">'+fmtFull(a.leak.membership+a.leak.cancellations+a.leak.refunds)+'</span></li></ul>'
+      +'<p>Total modeled controllable leakage: <span class="money">'+fmtFull(a.leak.total)+'</span>. Theoretical opportunity (not lost, unrealized): <span class="money">'+fmtFull(a.opp.total)+'</span>.</p>';
+  }
+
+  if(q.includes('labor') && (q.includes('worst')||q.includes('efficien'))){
+    const rows = locIds.map(id=>{ const a=aggregateLocation(id,start,end,category); return {id,name:LOC_BY_ID[id].name,gap:a.laborPctActual-a.laborPctExpected}; }).sort((a,b)=>b.gap-a.gap).slice(0,5);
+    if(!rows.length) return '<p>No locations in the current selection'+scope+'.</p>';
+    return '<p>Ranked by labor % over target'+scope+':</p><ul>'+rows.map((r,i)=>'<li>#'+(i+1)+' <b>'+r.name+'</b> — running <span class="money">'+r.gap.toFixed(1)+' pts</span> above expected labor %</li>').join('')+'</ul>';
+  }
+
+  if(q.includes('upsell') || q.includes('add-on') || q.includes('addon')){
+    const type = category!=='all' ? CATEGORY_TO_TYPE[category] : null;
+    const provs = Object.values(PROVIDER_PERF).filter(p=>locIds.includes(p.locId) && (!type||p.type===type)).slice().sort((a,b)=>{
+      const benchA=providerTypeBenchmark(a.type,a.id).upsellPct, benchB=providerTypeBenchmark(b.type,b.id).upsellPct;
+      return (benchB-b.upsellPct)-(benchA-a.upsellPct);
+    }).slice(0,5);
+    if(!provs.length) return '<p>No providers match the current selection'+scope+'.</p>';
+    return '<p>Largest upsell opportunity vs comparable-type benchmark'+scope+':</p><ul>'+provs.map(p=>{
+      const bench = providerTypeBenchmark(p.type,p.id);
+      const gap = bench.upsellPct-p.upsellPct;
+      return '<li><b>'+p.name+'</b> ('+p.type+', '+LOC_BY_ID[p.locId].name+') — '+p.upsellPct+'% vs '+bench.upsellPct.toFixed(0)+'% median, a '+gap.toFixed(0)+'pt gap</li>';
+    }).join('')+'</ul>';
+  }
+
+  if(q.includes('botox') || q.includes('inject')){
+    const provs = Object.values(PROVIDER_PERF).filter(p=>locIds.includes(p.locId) && p.type==='Injector').sort((a,b)=>b.discountPct-a.discountPct).slice(0,4);
+    if(!provs.length) return '<p>No injector providers in the current selection'+scope+' — try widening the location or category filter.</p>';
+    return '<p>Injector-category discounting (proxy for Botox/neuromodulator pricing) is most elevated at, within the current selection'+scope+':</p><ul>'+provs.map(p=>'<li><b>'+p.name+'</b> — '+LOC_BY_ID[p.locId].name+' — '+fmtPct(p.discountPct)+' avg discount</li>').join('')+'</ul>';
+  }
+
+  if(q.includes('membership') && (q.includes('trend')||q.includes('worr'))){
+    const totalAtRisk = locIds.reduce((a,id)=>a+MEMBERSHIP_CHURN_RISK[id].mrrAtRisk,0);
+    const totalHigh = locIds.reduce((a,id)=>a+MEMBERSHIP_CHURN_RISK[id].highRisk,0);
+    const top = locIds.map(id=>({id,name:LOC_BY_ID[id].name,c:MEMBERSHIP_CHURN_RISK[id]})).sort((a,b)=>b.c.mrrAtRisk-a.c.mrrAtRisk)[0];
+    return '<p>Membership trends to watch in the current selection'+scope+':</p><ul>'
+      +'<li><b>'+totalHigh+' membership'+(totalHigh===1?'':'s')+'</b> flagged high-risk, representing <span class="money">'+fmtFull(totalAtRisk)+'</span> MRR at risk.</li>'
+      +(top&&top.c.highRisk>0?'<li><b class="loc-tag">'+top.name+'</b> has the largest concentration — '+top.c.highRisk+' member'+(top.c.highRisk===1?'':'s')+' / <span class="money">'+fmtFull(top.c.mrrAtRisk)+'</span> MRR.</li>':'')
+      +'<li>Note: membership metrics are portfolio/location-wide and are not segmented by the category filter.</li></ul>';
+  }
+
+  if(q.includes('improved') || q.includes('best month') || q.includes('most this month')){
+    const prior = priorPeriod(start,end);
+    const rows = locIds.map(id=>{
+      const cur=aggregateLocation(id,start,end,category), prev=aggregateLocation(id,Math.max(0,prior.start),Math.max(0,prior.end),category);
+      return {id,name:LOC_BY_ID[id].name, delta: cur.variancePct-prev.variancePct};
+    }).sort((a,b)=>b.delta-a.delta);
+    if(!rows.length) return '<p>No locations in the current selection'+scope+'.</p>';
+    const top = rows[0];
+    return '<p><b class="loc-tag">'+top.name+'</b> improved the most in the current selection'+scope+' — expected-vs-actual variance moved by <span class="money">'+top.delta.toFixed(1)+' pts</span> relative to the prior comparable period.</p>';
+  }
+
+  if(q.includes('refund')){
+    const rows = locIds.map(id=>{ const a=aggregateLocation(id,start,end,category); return {id,name:LOC_BY_ID[id].name, refunds:a.refundsDollars}; }).sort((a,b)=>b.refunds-a.refunds).slice(0,4);
+    if(!rows.length) return '<p>No locations in the current selection'+scope+'.</p>';
+    return '<p>Refund/comp activity in the current selection'+scope+', highest first:</p><ul>'+rows.map(r=>'<li><b>'+r.name+'</b> — '+fmtFull(r.refunds)+'</li>').join('')+'</ul>';
+  }
+
+  if(q.includes('focus')){
+    if(!top5.length) return '<p>No candidate actions cleared the materiality threshold for the current selection'+scope+'.</p>';
+    rememberAction(top5[0]);
+    return '<p>Priority order for the current selection'+scope+':</p><ul>'+top5.map((c,i)=>'<li>#'+(i+1)+' '+actionRefHtml(c)+' — <span class="money">'+fmtFull(c.impact)+'</span></li>').join('')+'</ul>';
+  }
+
+  // fallback: real computed snapshot, not a fake generic reply
+  const p = aggregatePortfolio(locIds,start,end,category);
+  return '<p>Portfolio snapshot for '+rangeSubLabel()+scope+': <span class="money">'+fmtFull(p.actualRevenue)+'</span> net revenue, <span class="money">'+fmtFull(p.leak.total)+'</span> modeled leakage, <span class="money">'+fmtFull(p.opp.total)+'</span> theoretical opportunity (tracked separately, never summed).</p><p>Try asking about a specific location, provider, labor efficiency, discounting, memberships, or a specific recommendation — I\'ll pull the actual numbers, or tell you honestly if I can\'t.</p>';
+}
+
+function viewAsk(){
+  if(!STATE.chat.length){
+    STATE.chat.push({role:'ai', html:'<p>I\'m ready to answer questions about the current filtered selection — performance, leakage/opportunity, recommendation reasoning, or where to focus. Try one of the prompts below, or ask your own. If I can\'t ground an answer in this model\'s data, I\'ll say so.</p>'});
+  }
+  const html = `
+    <div class="page-title">Ask the Portfolio AI</div>
+    <div class="page-sub">Context-aware — respects the company / location / category / date-range filters above, and remembers the action or location you just asked about</div>
+    <div class="data-caption">${ic('warn',13)}<span>Synthetic dataset modeled through ${YESTERDAY.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Answers are grounded in this file's modeled data, not confirmed Empower operating data.</span></div>
+    <div id="chat-wrap" style="margin-top:14px">
+      <div class="chat-suggest">${SUGGESTED_QUESTIONS.map(q=>'<button class="suggest-chip" onclick="askChat('+JSON.stringify(q).replace(/"/g,'&quot;')+')">'+q+'</button>').join('')}</div>
+      <div id="chat-log"></div>
+      <div id="chat-input-row">
+        <input id="chat-input" type="text" placeholder="Ask about a location, provider, or trend…" onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="btn primary" onclick="sendChat()">${ic('send',14)} Send</button>
+      </div>
+    </div>
+    ${calibrationPanelHtml()}
+  `;
+  document.getElementById('content').innerHTML = html;
+  renderChatLog();
+}
+
+/* ---------- Learning & Calibration panel (lives on the Ask MarginIQ page —
+   no new route/module). Multipliers start neutral (1.0×) and change only
+   through this explicit, capped, multi-outcome-gated approval flow; never
+   automatically from a single recorded outcome. History is preserved and
+   any approval can be undone. ---------- */
+function calibrationPanelHtml(){
+  const proposals = calibrationProposals();
+  const byCat = outcomesByCategory();
+  const cards = CALIBRATION_CATEGORIES.map(cat=>{
+    const c = CALIBRATION[cat];
+    const meta = LEAK_META[cat] || OPP_META[cat];
+    const label = meta ? meta.label : cat;
+    const proposal = proposals.find(p=>p.category===cat);
+    const n = (byCat[cat]||[]).length;
+    const lastHist = c.history[c.history.length-1];
+    const histRows = c.history.slice(-4).reverse().map(h=>
+      '<div class="calib-hist-row"><span>'+(h.action==='approved'?'Approved':'Reverted')+' · '+new Date(h.at).toLocaleDateString()+'</span><span>'+h.from.toFixed(3)+'× → '+h.to.toFixed(3)+'× ('+h.basedOnOutcomes+' outcomes, avg '+(h.avgVariancePct>=0?'+':'')+h.avgVariancePct.toFixed(1)+'%)</span></div>'
+    ).join('');
+    let actionHtml;
+    if(proposal){
+      actionHtml = '<div class="tiny-note" style="margin-top:6px">Proposed: <b>'+c.multiplier.toFixed(3)+'×</b> → <b>'+proposal.proposed.toFixed(3)+'×</b>, based on '+proposal.n+' recorded outcomes averaging '+(proposal.avgVariancePct>=0?'+':'')+proposal.avgVariancePct.toFixed(1)+'% variance from estimate.</div>'
+        +'<div class="row-actions" style="margin-top:6px"><button class="decision-btn" onclick="approveCalib(\''+cat+'\')">Approve calibration</button></div>';
+    } else {
+      actionHtml = '<div class="tiny-note" style="margin-top:6px">No proposal yet — needs ≥'+CALIBRATION_MIN_OUTCOMES+' comparable, directionally-consistent recorded outcomes with ≥8% average variance (currently '+n+' recorded for this category).</div>';
+    }
+    const undoHtml = (lastHist && lastHist.action==='approved') ? '<div class="row-actions" style="margin-top:6px"><button class="decision-btn" onclick="undoCalib(\''+cat+'\')">Undo last calibration</button></div>' : '';
+    return '<div class="calib-card"><div class="calib-head"><span class="calib-title">'+label+'</span><span class="calib-multiplier">'+c.multiplier.toFixed(3)+'× current</span></div>'
+      +actionHtml+undoHtml
+      +(c.history.length?'<div class="calib-hist">'+histRows+'</div>':'')
+      +'</div>';
+  }).join('');
+  return '<div id="calib-panel" style="margin-top:26px"><div class="section-head"><div><div class="section-title">Learning &amp; Calibration</div><div class="section-desc">Requires '+CALIBRATION_MIN_OUTCOMES+'+ comparable recorded outcomes with a consistent direction; changes are capped to ±'+Math.round(CALIBRATION_CAP*100)+'% per approval and always undoable. Saved only in this browser — not synced across devices or shared with other users.</div></div></div>'
+    +cards+'</div>';
+}
+window.approveCalib = function(cat){ approveCalibration(cat); refreshCalibPanel(); };
+window.undoCalib = function(cat){ undoCalibration(cat); refreshCalibPanel(); };
+function refreshCalibPanel(){ const el=document.getElementById('calib-panel'); if(el) el.outerHTML = calibrationPanelHtml(); }
+function renderChatLog(){
+  const log = document.getElementById('chat-log');
+  log.innerHTML = STATE.chat.map(m=>{
+    if(m.role==='typing') return '<div class="msg ai"><div class="msg-avatar">IQ</div><div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div></div>';
+    return '<div class="msg '+(m.role==='user'?'user':'ai')+'"><div class="msg-avatar">'+(m.role==='user'?'KL':'IQ')+'</div><div class="msg-bubble">'+m.html+'</div></div>';
+  }).join('');
+  log.scrollTop = log.scrollHeight;
+}
+window.askChat = function(q){
+  document.getElementById('chat-input').value = q;
+  sendChat();
+};
+window.sendChat = function(){
+  const input = document.getElementById('chat-input');
+  const val = input.value.trim();
+  if(!val) return;
+  STATE.chat.push({role:'user', html:'<p>'+val.replace(/</g,'&lt;')+'</p>'});
+  input.value='';
+  renderChatLog();
+  STATE.chat.push({role:'typing'});
+  renderChatLog();
+  setTimeout(()=>{
+    STATE.chat.pop();
+    STATE.chat.push({role:'ai', html: answerQuestion(val)});
+    renderChatLog();
+  }, 650+Math.random()*500);
+};
+
+/* ===================================================================
+   TOPBAR + SIDEBAR + ROUTER
+   =================================================================== */
+function renderSidebar(){
+  const nav = document.getElementById('nav-list');
+  nav.innerHTML = '<div class="nav-label">Intelligence</div>' + NAV_ITEMS.map(item=>
+    '<div class="nav-item '+(STATE.view===item.id?'active':'')+'" onclick="navigate(\''+item.id+'\');closeMobileNav()">'+ic(item.icon,16)+'<span>'+item.label+'</span></div>'
+  ).join('');
+}
+
+/* ---------- Mobile slide-out nav drawer (desktop sidebar is reused as the drawer;
+   these controls only have any visible effect below the 768px breakpoint) ---------- */
+window.openMobileNav = function(){
+  const sb = document.getElementById('sidebar'), bd = document.getElementById('mobile-nav-backdrop'), btn = document.getElementById('mobile-menu-btn');
+  if(sb) sb.classList.add('open');
+  if(bd) bd.classList.add('open');
+  if(btn) btn.setAttribute('aria-expanded','true');
+  document.body.style.overflow = 'hidden';
+};
+window.closeMobileNav = function(){
+  const sb = document.getElementById('sidebar'), bd = document.getElementById('mobile-nav-backdrop'), btn = document.getElementById('mobile-menu-btn');
+  if(sb) sb.classList.remove('open');
+  if(bd) bd.classList.remove('open');
+  if(btn) btn.setAttribute('aria-expanded','false');
+  document.body.style.overflow = '';
+};
+window.addEventListener('keydown', function(e){ if(e.key==='Escape') closeMobileNav(); });
+window.addEventListener('resize', function(){ if(window.innerWidth>=768) closeMobileNav(); });
+
+function renderTopbar(){
+  const bar = document.getElementById('topbar');
+  const companyOpts = ['<option value="all">All Companies</option>'].concat(COMPANIES.map(c=>'<option value="'+c.id+'" '+(STATE.companyId===c.id?'selected':'')+'>'+c.name+'</option>')).join('');
+  const locOpts = ['<option value="all">All Locations</option>'].concat(
+    LOCATION_DEFS.filter(l=>STATE.companyId==='all'||l.company===STATE.companyId).map(l=>'<option value="'+l.id+'" '+(STATE.locationId===l.id?'selected':'')+'>'+l.name+'</option>')
+  ).join('');
+  const catOpts = SERVICE_CATEGORIES.map((c,i)=>'<option value="'+(i===0?'all':c)+'">'+c+'</option>').join('');
+  const ranges = ['today','yesterday','last7','mtd','qtd','custom'];
+
+  bar.innerHTML = `
+    <div class="filter-group">
+      ${ranges.map(r=>'<button class="filter-pill '+(STATE.range===r?'active':'')+'" onclick="setRange(\''+r+'\')">'+RANGE_LABELS[r]+'</button>').join('')}
+    </div>
+    ${STATE.range==='custom' ? `<div class="filter-group" style="padding:5px 8px;gap:8px">
+      <input type="date" id="custom-start" value="${STATE.customStart}" style="background:transparent;border:none;color:var(--text-dim);font-family:var(--font);font-size:12.5px" min="${isoDate(dayDate(0))}" max="${STATE.customEnd}">
+      <span style="color:var(--text-faint)">–</span>
+      <input type="date" id="custom-end" value="${STATE.customEnd}" style="background:transparent;border:none;color:var(--text-dim);font-family:var(--font);font-size:12.5px" min="${STATE.customStart}" max="${isoDate(YESTERDAY)}">
+    </div>` : ''}
+    <select class="filter-select" id="sel-company">${companyOpts}</select>
+    <select class="filter-select" id="sel-location">${locOpts}</select>
+    <select class="filter-select" id="sel-category">${catOpts}</select>
+    <div class="topbar-spacer"></div>
+    <div class="as-of"><span class="synthetic-dot"></span> Synthetic dataset modeled through ${YESTERDAY.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.</div>
+  `;
+  document.getElementById('sel-company').addEventListener('change', e=>{ STATE.companyId=e.target.value; STATE.locationId='all'; renderCurrentView(true); });
+  document.getElementById('sel-location').addEventListener('change', e=>{ STATE.locationId=e.target.value; renderCurrentView(); });
+  document.getElementById('sel-category').addEventListener('change', e=>{ STATE.category=e.target.value; renderCurrentView(); });
+  const cs = document.getElementById('custom-start'), ce = document.getElementById('custom-end');
+  if(cs) cs.addEventListener('change', e=>{ STATE.customStart=e.target.value; renderCurrentView(); });
+  if(ce) ce.addEventListener('change', e=>{ STATE.customEnd=e.target.value; renderCurrentView(); });
+}
+window.setRange = function(r){ STATE.range=r; renderCurrentView(true); };
+
+function renderCurrentView(refreshTopbar){
+  // Shell first: sidebar + topbar always render before any view-specific (and optional
+  // chart) work happens, so a bug in one view/chart can never blank out navigation.
+  try{ if(refreshTopbar) renderTopbar(); }catch(err){ console.error('[MarginIQ] topbar render failed:', err); }
+  try{ renderSidebar(); }catch(err){ console.error('[MarginIQ] sidebar render failed:', err); }
+  try{
+    if(STATE.view==='overview') viewOverview();
+    else if(STATE.view==='providers') viewProviders();
+    else if(STATE.view==='membership') viewMembership();
+    else if(STATE.view==='labor') viewLabor();
+    else if(STATE.view==='discounts') viewDiscounts();
+    else if(STATE.view==='ask') viewAsk();
+    else if(STATE.view==='location') viewLocationDetail(STATE.locId);
+    else {
+      document.getElementById('content').innerHTML = '<div class="page-title">Page not found</div><p class="page-sub">Unknown route "'+STATE.view+'". <a href="#/overview" style="color:var(--accent-2)">Return to Portfolio Overview</a>.</p>';
+    }
+  }catch(err){
+    console.error('[MarginIQ] view render failed:', err);
+    const content = document.getElementById('content');
+    if(content) content.innerHTML = '<div class="page-title">This view couldn\'t load</div>'
+      +'<p class="page-sub" style="margin-top:6px">Something went wrong rendering this screen. Navigation and other views are unaffected — try another tab or reload.</p>'
+      +'<div class="chart-fallback" style="margin-top:16px;max-width:640px">'+ic('warn',15)+'<div style="font-family:var(--mono);word-break:break-word">'+(err&&err.message?err.message:String(err))+'</div></div>';
+    if(typeof window.__marginiqShowFatal==='function') window.__marginiqShowFatal((STATE.view||'view')+' failed to render: '+(err&&err.message?err.message:String(err)));
+  }
+  try{ window.scrollTo({top:0}); }catch(err){}
+}
+
+function parseRoute(){
+  try{
+    const hash = location.hash.replace(/^#\//,'') || 'overview';
+    const parts = hash.split('/');
+    if(parts[0]==='location' && parts[1]){ STATE.view='location'; STATE.locId=parts[1]; }
+    else { STATE.view = parts[0]; STATE.locId=null; }
+    renderCurrentView(true);
+  }catch(err){
+    console.error('[MarginIQ] routing failed:', err);
+    if(typeof window.__marginiqShowFatal==='function') window.__marginiqShowFatal('Routing failed: '+(err&&err.message?err.message:String(err)));
+  }
+}
+window.addEventListener('hashchange', parseRoute);
+
+// Boot: works whether this script runs before or after DOMContentLoaded has already fired,
+// and never depends on any external script (Chart.js or otherwise) having loaded.
+function bootMarginIQ(){
+  try{
+    parseRoute();
+  }catch(err){
+    console.error('[MarginIQ] fatal boot error:', err);
+    if(typeof window.__marginiqShowFatal==='function') window.__marginiqShowFatal('MarginIQ failed to start: '+(err&&err.message?err.message:String(err)));
+  }
+}
+if(document.readyState==='loading'){
+  window.addEventListener('DOMContentLoaded', bootMarginIQ);
+} else {
+  bootMarginIQ();
+}
+
+
+</script>
+</body>
+</html>
