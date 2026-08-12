@@ -363,7 +363,7 @@ table.dtable tbody tr:last-child td{border-bottom:none;}
 
 /* ===================================================================
    MOBILE RESPONSIVE ADDITIONS (deployment copy only)
-   Everything below is additive: new rules and a max-width:767px media
+   Everything below is additive: new rules and a max-width:768px media
    query. No existing desktop (>=768px) declaration above this block is
    modified, so desktop rendering is unchanged.
    =================================================================== */
@@ -371,7 +371,7 @@ html{overflow-x:hidden;}
 body{overflow-x:hidden;}
 #mobile-topbar,#mobile-nav-backdrop,#mobile-nav-close{display:none;}
 
-@media (max-width:767px){
+@media (max-width:768px){
   html,body{width:100%;max-width:100%;}
 
   /* Disclosure banner: stays visible, wraps instead of clipping, no longer fixed
@@ -442,9 +442,30 @@ body{overflow-x:hidden;}
   .suggest-chip{min-height:38px;}
   .nav-item{min-height:44px;}
 
-  /* Tables: keep the existing contained horizontal-scroll wrapper, just tighten padding */
-  table.dtable{font-size:12px;}
-  table.dtable tbody td,table.dtable thead th{padding:9px 10px;}
+  /* Tables → mobile cards: each <tr> becomes a labeled card (label from data-label,
+     value from the cell's own content) instead of a wide table needing horizontal
+     scroll. Every <td> in every table already carries a data-label attribute — see
+     providerRow(), rankRow(), churnRiskTable(), and the capacity/discount table
+     templates. Desktop markup/behavior is untouched; this is CSS-only. */
+  .tbl-wrap{overflow-x:visible;border:none;background:none;}
+  table.dtable{font-size:13px;}
+  table.dtable, table.dtable tbody, table.dtable tr, table.dtable td{display:block;width:100%;}
+  table.dtable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  table.dtable tr{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:4px 14px;margin-bottom:10px;
+  }
+  table.dtable tr.clickable{min-height:44px;}
+  table.dtable td{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+    border-bottom:1px solid var(--border-soft);padding:10px 0;text-align:right;white-space:normal;
+  }
+  table.dtable td:last-child{border-bottom:none;}
+  table.dtable td::before{
+    content:attr(data-label);flex:0 0 auto;max-width:48%;text-align:left;
+    font-size:10.8px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--text-faint);
+  }
+  table.dtable td:not([data-label])::before{content:none;}
   .bar-label{width:104px;font-size:11.6px;}
 
   /* Ask MarginIQ */
@@ -1397,27 +1418,29 @@ const PROV_COLUMNS = [
 ];
 function providerRow(p){
   const loc = LOC_BY_ID[p.locId];
+  // data-label on every <td> powers the mobile card layout (each row becomes a labeled
+  // card below the tablet breakpoint via CSS ::before) without changing desktop markup.
   return '<tr>'
-    +'<td><b>'+p.name+'</b></td>'
-    +'<td><span class="badge-type">'+p.type+'</span></td>'
-    +'<td>'+loc.name+'</td>'
-    +'<td class="num">'+p.clientsSeen+'</td>'
-    +'<td class="num">'+fmtFull(p.revenue)+'</td>'
-    +'<td class="num">'+fmtFull(p.revenuePerClient)+'</td>'
-    +'<td class="num">'+fmtFull(p.revenuePerHour)+'</td>'
-    +'<td class="num">'+fmtFull(p.avgTicket)+'</td>'
-    +'<td class="num">'+p.newClients+'</td>'
-    +'<td class="num">'+fmtPct(p.returningPct)+'</td>'
-    +'<td class="num" style="'+(p.upsellPct<15?'color:var(--red)':'')+'">'+fmtPct(p.upsellPct)+'</td>'
-    +'<td class="num">'+fmtFull(p.addOnRevenue)+'</td>'
-    +'<td class="num">'+fmtPct(p.retailAttachmentPct)+'</td>'
-    +'<td class="num">'+fmtPct(p.membershipOfferPct)+'</td>'
-    +'<td class="num">'+fmtPct(p.membershipConversionPct)+'</td>'
-    +'<td class="num">'+fmtPct(p.rebookingPct)+'</td>'
-    +'<td class="num">'+fmtPct(p.discountPct)+'</td>'
-    +'<td class="num">'+fmtPct(p.utilizationPct)+'</td>'
-    +'<td class="num">'+fmtPct(p.cancellationPct)+'</td>'
-    +'<td class="num">'+fmtPct(p.noShowPct)+'</td>'
+    +'<td data-label="Provider"><b>'+p.name+'</b></td>'
+    +'<td data-label="Type"><span class="badge-type">'+p.type+'</span></td>'
+    +'<td data-label="Location">'+loc.name+'</td>'
+    +'<td class="num" data-label="Clients">'+p.clientsSeen+'</td>'
+    +'<td class="num" data-label="Revenue">'+fmtFull(p.revenue)+'</td>'
+    +'<td class="num" data-label="Rev/Client">'+fmtFull(p.revenuePerClient)+'</td>'
+    +'<td class="num" data-label="Rev/Hour">'+fmtFull(p.revenuePerHour)+'</td>'
+    +'<td class="num" data-label="Avg Ticket">'+fmtFull(p.avgTicket)+'</td>'
+    +'<td class="num" data-label="New">'+p.newClients+'</td>'
+    +'<td class="num" data-label="Returning %">'+fmtPct(p.returningPct)+'</td>'
+    +'<td class="num" data-label="Upsell %" style="'+(p.upsellPct<15?'color:var(--red)':'')+'">'+fmtPct(p.upsellPct)+'</td>'
+    +'<td class="num" data-label="Add-On Rev">'+fmtFull(p.addOnRevenue)+'</td>'
+    +'<td class="num" data-label="Retail %">'+fmtPct(p.retailAttachmentPct)+'</td>'
+    +'<td class="num" data-label="Memb Offer %">'+fmtPct(p.membershipOfferPct)+'</td>'
+    +'<td class="num" data-label="Memb Conv %">'+fmtPct(p.membershipConversionPct)+'</td>'
+    +'<td class="num" data-label="Rebooking %">'+fmtPct(p.rebookingPct)+'</td>'
+    +'<td class="num" data-label="Discount %">'+fmtPct(p.discountPct)+'</td>'
+    +'<td class="num" data-label="Utilization %">'+fmtPct(p.utilizationPct)+'</td>'
+    +'<td class="num" data-label="Cancel %">'+fmtPct(p.cancellationPct)+'</td>'
+    +'<td class="num" data-label="No-Show %">'+fmtPct(p.noShowPct)+'</td>'
     +'</tr>';
 }
 function renderProviderTable(container, providers, sortState, onSort){
@@ -1449,7 +1472,7 @@ function churnRiskTable(locIds){
   all.sort((a,b)=>b.mrr-a.mrr);
   if(!all.length) return '<div class="tiny-note">No members flagged at elevated risk for this selection.</div>';
   return '<div class="tbl-wrap"><table class="dtable"><thead><tr><th>Member</th><th>Location</th><th class="num">MRR</th><th class="num">Days Since Visit</th><th class="num">Renews In</th><th>Risk Factors</th></tr></thead><tbody>'
-    +all.map(m=>'<tr><td><b>'+m.name+'</b></td><td>'+m.locName+'</td><td class="num">'+fmtFull(m.mrr)+'</td><td class="num">'+m.daysSinceVisit+'d</td><td class="num">'+m.renewsInDays+'d</td><td style="white-space:normal;font-size:12px;color:var(--text-dim)">'+m.riskFactors.join(', ')+'</td></tr>').join('')
+    +all.map(m=>'<tr><td data-label="Member"><b>'+m.name+'</b></td><td data-label="Location">'+m.locName+'</td><td class="num" data-label="MRR">'+fmtFull(m.mrr)+'</td><td class="num" data-label="Days Since Visit">'+m.daysSinceVisit+'d</td><td class="num" data-label="Renews In">'+m.renewsInDays+'d</td><td data-label="Risk Factors" style="white-space:normal;font-size:12px;color:var(--text-dim)">'+m.riskFactors.join(', ')+'</td></tr>').join('')
     +'</tbody></table></div>';
 }
 
@@ -1942,21 +1965,22 @@ function rankingStatus(row,ndays){
 }
 function rankRow(r,idx,ndays){
   const st = rankingStatus(r,ndays);
+  // data-label on every <td> powers the mobile card layout below the tablet breakpoint.
   return '<tr class="clickable" onclick="navigate(\'location/'+r.id+'\')">'
-    +'<td class="num">'+(idx+1)+'</td>'
-    +'<td><b>'+r.name+'</b> <span style="color:var(--text-faint);font-weight:400">'+r.state+'</span></td>'
-    +'<td style="color:var(--text-dim)">'+r.company+'</td>'
-    +'<td class="num">'+fmtFull(r.actualRevenue)+'</td>'
-    +'<td class="num" style="color:var(--text-dim)">'+fmtFull(r.expectedRevenue)+'</td>'
-    +'<td class="num" style="color:'+(r.varDollar<0?'var(--red)':'var(--green)')+'">'+fmtFull(r.varDollar)+'</td>'
-    +'<td class="num" style="color:'+(r.varPct<0?'var(--red)':'var(--green)')+'">'+(r.varPct>0?'+':'')+r.varPct.toFixed(1)+'%</td>'
-    +'<td class="num" style="color:var(--red)">'+fmtFull(r.leakTotal)+'</td>'
-    +'<td class="num" style="color:var(--green)">'+fmtFull(r.oppTotal)+'</td>'
-    +'<td class="num">'+fmtPct(r.laborPctActual)+'</td>'
-    +'<td class="num">'+fmtPct(r.utilizationPct,0)+'</td>'
-    +'<td class="num">'+fmtPct(r.renewalPct,0)+'</td>'
-    +'<td class="num">'+fmtPct(r.addonRateActual,0)+'</td>'
-    +'<td>'+statusPill(st)+'</td>'
+    +'<td class="num" data-label="#">'+(idx+1)+'</td>'
+    +'<td data-label="Location"><b>'+r.name+'</b> <span style="color:var(--text-faint);font-weight:400">'+r.state+'</span></td>'
+    +'<td data-label="Operating Co." style="color:var(--text-dim)">'+r.company+'</td>'
+    +'<td class="num" data-label="Net Revenue">'+fmtFull(r.actualRevenue)+'</td>'
+    +'<td class="num" data-label="Expected Revenue" style="color:var(--text-dim)">'+fmtFull(r.expectedRevenue)+'</td>'
+    +'<td class="num" data-label="Variance $" style="color:'+(r.varDollar<0?'var(--red)':'var(--green)')+'">'+fmtFull(r.varDollar)+'</td>'
+    +'<td class="num" data-label="Variance %" style="color:'+(r.varPct<0?'var(--red)':'var(--green)')+'">'+(r.varPct>0?'+':'')+r.varPct.toFixed(1)+'%</td>'
+    +'<td class="num" data-label="Modeled Leakage" style="color:var(--red)">'+fmtFull(r.leakTotal)+'</td>'
+    +'<td class="num" data-label="Theoretical Opportunity" style="color:var(--green)">'+fmtFull(r.oppTotal)+'</td>'
+    +'<td class="num" data-label="Labor %">'+fmtPct(r.laborPctActual)+'</td>'
+    +'<td class="num" data-label="Utilization %">'+fmtPct(r.utilizationPct,0)+'</td>'
+    +'<td class="num" data-label="Membership Renewal %">'+fmtPct(r.renewalPct,0)+'</td>'
+    +'<td class="num" data-label="Upsell %">'+fmtPct(r.addonRateActual,0)+'</td>'
+    +'<td data-label="Status">'+statusPill(st)+'</td>'
     +'</tr>';
 }
 function renderRankingTable(container, locIds, start, end, sortState, onSort, category){
@@ -2365,7 +2389,7 @@ function viewLabor(){
 
     <div class="section-head"><div class="section-title">Capacity & Tomorrow's Forecast</div><div class="section-desc">Unused provider hours forecast for tomorrow, ranked by revenue opportunity</div></div>
     <div class="tbl-wrap"><table class="dtable"><thead><tr><th>Location</th><th class="num">Available Hrs</th><th class="num">Booked Hrs</th><th class="num">Utilization %</th><th>Forecasted Gap</th><th class="num">Opportunity</th></tr></thead><tbody>
-      ${capRows.map(r=>`<tr class="clickable" onclick="navigate('location/${r.loc.id}')"><td><b>${r.loc.name}</b></td><td class="num">${(r.a.workedHours/(end-start+1)).toFixed(1)}</td><td class="num">${(r.a.utilizationPct/100*r.a.workedHours/(end-start+1)).toFixed(1)}</td><td class="num">${fmtPct(r.a.utilizationPct,0)}</td><td>${r.f.window}</td><td class="num" style="color:var(--green)">${fmtFull(r.oppDollars)}</td></tr>`).join('')}
+      ${capRows.map(r=>`<tr class="clickable" onclick="navigate('location/${r.loc.id}')"><td data-label="Location"><b>${r.loc.name}</b></td><td class="num" data-label="Available Hrs">${(r.a.workedHours/(end-start+1)).toFixed(1)}</td><td class="num" data-label="Booked Hrs">${(r.a.utilizationPct/100*r.a.workedHours/(end-start+1)).toFixed(1)}</td><td class="num" data-label="Utilization %">${fmtPct(r.a.utilizationPct,0)}</td><td data-label="Forecasted Gap">${r.f.window}</td><td class="num" data-label="Opportunity" style="color:var(--green)">${fmtFull(r.oppDollars)}</td></tr>`).join('')}
     </tbody></table></div>
   `;
   document.getElementById('content').innerHTML = html;
@@ -2471,7 +2495,7 @@ function viewDiscounts(){
 
     <div class="section-head"><div class="section-title">By Provider — Highest Discretionary Discounters</div></div>
     <div class="tbl-wrap"><table class="dtable"><thead><tr><th>Provider</th><th>Type</th><th>Location</th><th class="num">Discount %</th><th class="num">Revenue</th></tr></thead><tbody>
-      ${byProvider.map(p=>`<tr><td><b>${p.name}</b></td><td><span class="badge-type">${p.type}</span></td><td>${LOC_BY_ID[p.locId].name}</td><td class="num" style="color:var(--red)">${fmtPct(p.discountPct)}</td><td class="num">${fmtFull(p.revenue)}</td></tr>`).join('')}
+      ${byProvider.map(p=>`<tr><td data-label="Provider"><b>${p.name}</b></td><td data-label="Type"><span class="badge-type">${p.type}</span></td><td data-label="Location">${LOC_BY_ID[p.locId].name}</td><td class="num" data-label="Discount %" style="color:var(--red)">${fmtPct(p.discountPct)}</td><td class="num" data-label="Revenue">${fmtFull(p.revenue)}</td></tr>`).join('')}
     </tbody></table></div>
   `;
   document.getElementById('content').innerHTML = html;
